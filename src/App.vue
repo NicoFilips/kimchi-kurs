@@ -21,7 +21,7 @@ watch([recipeId, heat, wishes], () => {
 
 const recipe = computed(() => recipes[recipeId.value])
 const ingList = computed(() => recipe.value.ingredients(recipe.value.spoons[heat.value]))
-const gearList = computed(() => [recipe.value.glass, ...gearBase])
+const gearList = computed(() => [recipe.value.glass, ...(recipe.value.extraGear || []), ...gearBase])
 
 // Sakura-Blüten (deterministisch, damit die Verteilung stabil bleibt)
 const petals = Array.from({ length: 14 }, (_, i) => ({
@@ -76,6 +76,12 @@ const message = computed(() => {
     `Schärfe: ${HEATS[heat.value].label}`,
     `Wünsche: ${wishes.value.trim() || 'keine'}`,
     `Termine: Ansetzen ${fmt(plan.value[0].date)}, prüfen ${fmt(plan.value[1].date)}, Kühlschrank ${fmt(plan.value[2].date)}`,
+    '',
+    '🛒 Einkaufsliste',
+    ...ingList.value.map((t) => `• ${t}`),
+    '',
+    '🧰 Zubehör',
+    ...gearList.value.map((t) => `• ${t}`),
   ]
   return lines.join('\n')
 })
@@ -255,7 +261,15 @@ async function sendMsg() {
           <button :disabled="!canDownload" @click="sendMsg">💌 Auswahl an mich schicken</button>
           <button class="ghost" @click="copyMsg">{{ copied ? '✔ Kopiert' : '📋 Text kopieren' }}</button>
         </div>
-        <p class="muted small">Damit weiß ich, was ich besorgen muss. Das Teilen-Menü öffnet sich auf dem Handy, sonst WhatsApp.</p>
+        <p class="muted small">Die Nachricht enthält auch die Einkaufsliste, damit ich weiß, was ich besorgen muss. Das Teilen-Menü öffnet sich auf dem Handy, sonst WhatsApp.</p>
+      </div>
+
+      <div class="card">
+        <h3>🛒 Einkaufsliste · {{ recipe.name }}</h3>
+        <p class="muted small">{{ recipe.batch }}</p>
+        <ul class="shop"><li v-for="(t, i) in ingList" :key="'s' + i">{{ t }}</li></ul>
+        <h3 style="margin-top:16px">🧰 Zubehör</h3>
+        <ul class="shop"><li v-for="(t, i) in gearList" :key="'z' + i">{{ t }}</li></ul>
       </div>
 
       <div class="card" style="text-align:center">

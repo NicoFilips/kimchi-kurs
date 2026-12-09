@@ -7,7 +7,6 @@ export const HEATS = {
 export const gearBase = [
   'Große Schüssel',
   'Einweghandschuhe (Chili brennt!)',
-  'Kleiner Topf für den Klebreis-Brei',
   'Teller oder Untersetzer unter den Gläsern',
   'Löffel zum Probieren und Runterdrücken',
 ]
@@ -31,6 +30,7 @@ export const recipes = {
     batch: 'Für ca. 2 große Gläser (zusammen etwa 2 Liter).',
     spoons: { mild: 3, mittel: 5, scharf: 8 },
     glass: '2 saubere Gläser (je ca. 1 L) mit Deckel',
+    extraGear: ['Kleiner Topf für den Klebreis-Brei'],
     ingredients: (g) => [
       '1 Chinakohl (ca. 1,5–2 kg)',
       'Grobes Meersalz ohne Jod: ca. 3 % vom Kohlgewicht (ca. 50 g)',
@@ -85,6 +85,7 @@ export const recipes = {
     batch: 'Für ca. 1 großes Glas (etwa 1 Liter).',
     spoons: { mild: 2, mittel: 3, scharf: 5 },
     glass: '1 sauberes Glas (ca. 1 L) mit Deckel',
+    extraGear: ['Kleiner Topf für den Klebreis-Brei'],
     ingredients: (g) => [
       '1 kg Rettich oder Daikon',
       '1 EL Salz (grob, ohne Jod)',

@@ -135,3 +135,9 @@ button.chip:hover { background:#9aecd3; }
 .dots i { width:14px; height:14px; border:var(--out); border-radius:50%; background:var(--paper); }
 .dots i.on { background:var(--pink); transform:scale(1.25); }
 .intro button { max-width:100%; white-space:normal; }
+
+/* Einkaufsliste */
+ul.shop { list-style:none; padding:0; margin:0; }
+ul.shop li { padding:7px 0 7px 30px; position:relative; border-bottom:2px dotted var(--lav); }
+ul.shop li:last-child { border:0; }
+ul.shop li::before { content:"🛒"; position:absolute; left:0; font-size:.95rem; }
