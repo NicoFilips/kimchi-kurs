@@ -2,12 +2,28 @@
 import { ref, computed, reactive, watch } from 'vue'
 import { HEATS, recipes, gearBase, wishChips } from './data.js'
 import Mascot from './Mascot.vue'
+import RecipePage from './RecipePage.vue'
 import { intro } from './intro.js'
 import { addDays, toIsoDate, downloadIcs } from './ics.js'
 
 const LAST = 8
 const STORE = 'kimchi-kurs-auswahl'
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {} } catch { return {} } })()
+
+// Mini-Router über den URL-Hash: #/rezept/<id>?schaerfe=<mild|mittel|scharf>
+function parseRoute() {
+  const [path, qs] = location.hash.replace(/^#\/?/, '').split('?')
+  const parts = path.split('/')
+  if (parts[0] === 'rezept' && recipes[parts[1]]) {
+    const h = new URLSearchParams(qs || '').get('schaerfe')
+    return { id: parts[1], heat: HEATS[h] ? h : 'mittel' }
+  }
+  return { id: null, heat: null }
+}
+const route = ref(parseRoute())
+window.addEventListener('hashchange', () => { route.value = parseRoute(); window.scrollTo({ top: 0 }) })
+const pageBase = location.origin + location.pathname
+const shopLink = computed(() => `#/rezept/${recipeId.value}?schaerfe=${heat.value}`)
 
 const introStep = ref(0)
 const inIntro = computed(() => introStep.value < intro.length)
@@ -80,6 +96,8 @@ const message = computed(() => {
     `Wünsche: ${wishes.value.trim() || 'keine'}`,
     `Termine: Ansetzen ${fmt(plan.value[0].date)}, prüfen ${fmt(plan.value[1].date)}, Kühlschrank ${fmt(plan.value[2].date)}`,
     '',
+    `🔗 Abhakbare Einkaufsliste: ${pageBase}${shopLink.value}`,
+    '',
     '🛒 Einkaufsliste',
     ...ingList.value.map((t) => `• ${t}`),
     '',
@@ -106,10 +124,12 @@ async function sendMsg() {
     <span v-for="(p, i) in petals" :key="i" :style="{ left: p.left + '%', width: p.size + 'px', height: p.size + 'px', animationDuration: p.dur + 's', animationDelay: p.delay + 's' }"></span>
   </div>
   <main>
-    <div v-if="!inIntro" class="progress"><i :style="{ width: (step / LAST) * 100 + '%' }"></i></div>
+    <div v-if="!inIntro && !route.id" class="progress"><i :style="{ width: (step / LAST) * 100 + '%' }"></i></div>
 
     <!-- Einstiegs-Nachrichten -->
-    <section v-if="inIntro" :key="'intro' + introStep" class="step intro">
+    <RecipePage v-if="route.id" :id="route.id" :heat="route.heat" />
+
+    <section v-else-if="inIntro" :key="'intro' + introStep" class="step intro">
       <div class="hero">
         <div class="mascot-wrap"><Mascot :mood="intro[introStep].mood" :size="140" /></div>
         <h1>{{ intro[introStep].title }}</h1>
@@ -271,6 +291,7 @@ async function sendMsg() {
 
       <div class="card">
         <h3>🛒 Einkaufsliste · {{ recipe.name }}</h3>
+        <p><a class="linkbtn" :href="shopLink">✔ Zum Abhaken beim Einkaufen öffnen →</a></p>
         <p class="muted small">{{ recipe.batch }}</p>
         <ul class="shop"><li v-for="(t, i) in ingList" :key="'s' + i">{{ t }}</li></ul>
         <h3 style="margin-top:16px">🧰 Zubehör</h3>

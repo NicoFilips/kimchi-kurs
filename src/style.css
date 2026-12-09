@@ -173,3 +173,15 @@ ul.shop li::before { content:"🛒"; position:absolute; left:0; font-size:.95rem
 .ticket small { background:var(--red); }
 .card h3 { font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif; font-weight:400; }
 @media (max-width:480px) { .sfx.s1 { right:-60px; } .sfx.s2 { left:-40px; } .hero h1 { font-size:1.7rem; } }
+
+/* Rezeptseiten (eigene URLs) */
+.rpage .kr { font-family:"M PLUS Rounded 1c",sans-serif; font-weight:500; font-size:.9rem; color:var(--muted); }
+a.back { color:var(--ink); font-weight:800; text-decoration:none; background:var(--paper); border:var(--out); border-radius:999px; padding:5px 14px; box-shadow:3px 3px 0 var(--ink); display:inline-block; }
+.tabs { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+a.tab { color:var(--ink); text-decoration:none; font-weight:800; background:var(--paper); border:var(--out); border-radius:999px; padding:6px 14px; box-shadow:3px 3px 0 var(--ink); }
+a.tab.on { background:#e7ddff; transform:rotate(-1deg); }
+a.tab.heat.on { background:var(--pink-l); }
+.count { font-size:1.1rem; margin-bottom:6px; }
+.small-bar { height:14px; box-shadow:2px 2px 0 var(--ink); margin-bottom:10px; }
+.rpage .row { display:flex; gap:12px; flex-wrap:wrap; }
+a.linkbtn { color:var(--red); font-weight:800; }
