@@ -4,6 +4,10 @@ import { HEAT, ingredients, gear, events } from './data.js'
 import { addDays, toIsoDate, downloadIcs } from './ics.js'
 
 const LAST = 6
+// Sakura-Blüten (deterministisch, damit die Verteilung stabil bleibt)
+const petals = Array.from({ length: 14 }, (_, i) => ({
+  left: (i * 37 + 5) % 100, delay: -((i * 1.7) % 11), dur: 10 + (i % 5) * 2, size: 10 + (i % 4) * 5,
+}))
 const step = ref(0)
 const heat = ref('mittel')
 const ingList = computed(() => ingredients(heat.value))
@@ -37,6 +41,9 @@ const download = () => downloadIcs(plan)
 </script>
 
 <template>
+  <div class="sakura" aria-hidden="true">
+    <span v-for="(p, i) in petals" :key="i" :style="{ left: p.left + '%', width: p.size + 'px', height: p.size + 'px', animationDuration: p.dur + 's', animationDelay: p.delay + 's' }"></span>
+  </div>
   <main>
     <div class="progress"><i :style="{ width: (step / LAST) * 100 + '%' }"></i></div>
 
@@ -44,8 +51,9 @@ const download = () => downloadIcs(plan)
     <section v-if="step === 0" class="step">
       <div class="hero">
         <div class="emoji">🥬🌶️</div>
+        <div class="kana">キムチ・アカデミー</div>
         <h1>Dein Kimchi-Kurs zu Hause</h1>
-        <p class="muted">Ein Geschenk für zwei: gemeinsam Kimchi machen, in der eigenen Küche, ganz ohne Kurs-Termin.</p>
+        <div class="bubble">Ein Geschenk für zwei: gemeinsam Kimchi machen, in der eigenen Küche, ganz ohne Kurs-Termin!</div>
       </div>
       <div class="ticket">
         <small>Gutschein</small>
@@ -53,12 +61,12 @@ const download = () => downloadIcs(plan)
         <p>Alle Zutaten und alles Zubehör werden besorgt und vorbereitet. Du musst nur noch zusammen mit mir loslegen.</p>
         <p class="muted">Einzulösen: wann immer ihr beide Zeit habt. Dauer: ca. 3 Stunden Arbeit, dann etwas Geduld.</p>
       </div>
-      <div style="text-align:center"><button @click="go(1)">Gutschein einlösen →</button></div>
+      <div style="text-align:center"><button @click="go(1)">✨ Gutschein einlösen →</button></div>
     </section>
 
     <!-- 1: Schärfe -->
     <section v-else-if="step === 1" class="step">
-      <h2>Zuerst: Wie scharf soll es sein?</h2>
+      <h2><span class="ep">EP 1</span>Zuerst: Wie scharf soll es sein?</h2>
       <p class="muted">Das ist der einzige Entscheid, der den Geschmack wirklich verändert.</p>
       <div class="choices">
         <button v-for="(h, key) in HEAT" :key="key" class="choice" :class="{ sel: heat === key }" @click="heat = key">
@@ -73,7 +81,7 @@ const download = () => downloadIcs(plan)
 
     <!-- 2: Material -->
     <section v-else-if="step === 2" class="step">
-      <h2>Das liegt bereit</h2>
+      <h2><span class="ep">EP 2</span>Das liegt bereit</h2>
       <p class="muted">Für ca. 2 große Gläser (zusammen etwa 2 Liter). Hake ab, was ihr schon auf dem Tisch habt.</p>
       <div class="card">
         <h3>Zutaten</h3>
@@ -96,7 +104,7 @@ const download = () => downloadIcs(plan)
 
     <!-- 3: Zeitplan -->
     <section v-else-if="step === 3" class="step">
-      <h2>So läuft der Kurs ab</h2>
+      <h2><span class="ep">EP 3</span>So läuft der Kurs ab</h2>
       <p>Kimchi braucht nicht nur einen Nachmittag. Danach arbeitet es noch von allein ein paar Tage in eurer Küche.</p>
       <div class="timeline">
         <div><span class="tag">Tag 1</span><b>Ansetzen</b> (ca. 3 Std., davon die Hälfte Wartezeit)</div>
@@ -109,7 +117,7 @@ const download = () => downloadIcs(plan)
 
     <!-- 4: Tag 1 -->
     <section v-else-if="step === 4" class="step">
-      <h2>Tag 1 – Ansetzen</h2>
+      <h2><span class="ep">EP 4</span>Tag 1 – Ansetzen</h2>
       <ol class="steps">
         <li><b>Kohl vorbereiten.</b> Den Chinakohl der Länge nach vierteln, den Strunk unten etwas einschneiden, die Viertel dann in ca. 4–5 cm breite Stücke schneiden.</li>
         <li><b>Salzen.</b> Kohl in die große Schüssel geben und mit dem Salz (ca. 3 % vom Kohlgewicht) mischen. <b>1,5 Stunden stehen lassen</b> und alle 30 Minuten durchmengen. Der Kohl wird weich und gibt viel Wasser ab.
@@ -127,7 +135,7 @@ const download = () => downloadIcs(plan)
 
     <!-- 5: Tag 2-4 -->
     <section v-else-if="step === 5" class="step">
-      <h2>Tag 2 bis 4 – Gären und prüfen</h2>
+      <h2><span class="ep">EP 5</span>Tag 2 bis 4 – Gären und prüfen</h2>
       <div class="card">
         <h3>Täglich (2 Minuten)</h3>
         <ul>
@@ -146,7 +154,7 @@ const download = () => downloadIcs(plan)
 
     <!-- 6: Kalender -->
     <section v-else class="step">
-      <h2>Wann legt ihr los?</h2>
+      <h2><span class="ep">EP 6</span>Wann legt ihr los?</h2>
       <p>Wählt den Tag, an dem ihr ansetzt. Daraus entstehen drei Kalendereinträge, die ihr beliebig anpassen könnt.</p>
       <div class="card">
         <label v-for="p in plan" :key="p.key" class="field">
