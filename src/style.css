@@ -7,7 +7,7 @@
 html { scroll-behavior:smooth; }
 body {
   margin:0; color:var(--ink); line-height:1.55;
-  font-family:"Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Nunito","Varela Round","Segoe UI",system-ui,sans-serif;
+  font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif; font-weight:500;
   background:
     radial-gradient(circle at 1px 1px, rgba(255,92,158,.18) 1.5px, transparent 2px) 0 0/18px 18px,
     linear-gradient(160deg, #ffe3f1 0%, #e6dcff 50%, #cdeeff 100%) fixed;
@@ -21,10 +21,11 @@ main { position:relative; z-index:1; max-width:720px; margin:0 auto; padding:24p
 @keyframes fall { 0% { transform:translateY(-30px) rotate(0) translateX(0); } 50% { transform:translateY(55vh) rotate(180deg) translateX(40px); } 100% { transform:translateY(110vh) rotate(360deg) translateX(-20px); } }
 
 /* Typo */
-h1,h2,h3 { line-height:1.15; }
+h1,h2,h3 { line-height:1.15; font-weight:800; }
+h1, h2 { font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif; font-weight:400; }
 h1 { font-size:2.5rem; margin:.1em 0; text-shadow:3px 3px 0 var(--pink-l), 5px 5px 0 var(--ink); letter-spacing:.5px; }
 h2 { font-size:1.55rem; margin:0 0 .7em; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-h2 .ep { font-size:.8rem; background:var(--yellow); border:var(--out); border-radius:8px; padding:2px 10px; transform:rotate(-3deg); box-shadow:3px 3px 0 var(--ink); }
+h2 .ep { font-size:.8rem; font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; background:var(--lav); border:var(--out); border-radius:8px; padding:2px 10px; transform:rotate(-3deg); box-shadow:3px 3px 0 var(--ink); }
 h3 { margin-top:0; }
 .kana { display:inline-block; background:var(--ink); color:var(--yellow); border-radius:6px; padding:2px 10px; font-size:.85rem; letter-spacing:.25em; transform:skew(-8deg); }
 .muted { color:var(--muted); }
@@ -56,18 +57,21 @@ h3 { margin-top:0; }
 .ticket h2 { margin-top:.5em; }
 
 /* Buttons */
-button { font:inherit; font-weight:800; cursor:pointer; color:var(--ink); background:var(--yellow); border:var(--out); border-radius:999px; padding:12px 26px; font-size:1.05rem; box-shadow:4px 4px 0 var(--ink); transition:transform .1s, box-shadow .1s; }
-button:hover { transform:translate(-1px,-2px) rotate(-1deg); box-shadow:6px 6px 0 var(--ink); background:#ffe566; }
+button { font:inherit; font-weight:800; cursor:pointer; color:#fff; background:linear-gradient(180deg,#ff7db3,var(--pink)); border:var(--out); border-radius:999px; padding:12px 26px; font-size:1.05rem; box-shadow:4px 4px 0 var(--ink); text-shadow:1px 1px 0 var(--ink); transition:transform .1s, box-shadow .1s; position:relative; }
+button:hover { transform:translate(-1px,-2px) rotate(-1deg); box-shadow:6px 6px 0 var(--ink); background:linear-gradient(180deg,#ff94c3,#ff6aa8); }
 button:active { transform:translate(4px,4px); box-shadow:0 0 0 var(--ink); }
-button:disabled { opacity:.5; cursor:not-allowed; }
-button.ghost { background:var(--paper); }
+button:disabled { opacity:.45; cursor:not-allowed; filter:grayscale(.5); transform:none; box-shadow:4px 4px 0 var(--ink); }
+button.ghost { background:var(--paper); color:var(--ink); text-shadow:none; }
+button.ghost:hover { background:#fff; }
 
 /* Auswahl */
 .choices { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
-.choice { text-align:left; border-radius:18px; background:var(--paper); padding:16px; }
+.choice { position:relative; text-align:left; border-radius:18px; background:var(--paper); color:var(--ink); text-shadow:none; padding:16px; }
+.choice:hover { background:#fff; }
 .choice b { display:block; font-size:1.15rem; }
 .choice span { color:var(--muted); font-size:.92rem; font-weight:600; }
-.choice.sel { background:var(--pink-l); transform:rotate(-1.5deg) scale(1.03); box-shadow:6px 6px 0 var(--pink); border-color:var(--ink); }
+.choice.sel { background:#e7ddff; transform:rotate(-1deg) scale(1.02); box-shadow:6px 6px 0 var(--ink); }
+.choice.sel::after { content:"★ GEWÄHLT"; position:absolute; top:-12px; right:-8px; background:var(--mint); color:var(--ink); border:2px solid var(--ink); border-radius:8px; padding:1px 8px; font-size:.75rem; font-weight:800; transform:rotate(6deg); box-shadow:2px 2px 0 var(--ink); }
 
 /* Checklisten */
 ul.ing { list-style:none; padding:0; margin:0; }
@@ -75,7 +79,7 @@ ul.ing li { padding:9px 0; border-bottom:2px dotted var(--lav); display:flex; ga
 ul.ing li:last-child { border:0; }
 ul.ing input { appearance:none; flex:none; width:24px; height:24px; margin-top:1px; border:var(--out); border-radius:8px; background:#fff; cursor:pointer; display:grid; place-content:center; }
 ul.ing input::after { content:"★"; font-size:16px; color:var(--pink); transform:scale(0); transition:transform .25s cubic-bezier(.3,1.8,.5,1); }
-ul.ing input:checked { background:var(--yellow); }
+ul.ing input:checked { background:var(--pink-l); }
 ul.ing input:checked::after { transform:scale(1.1) rotate(15deg); color:var(--red); }
 ul.ing li.done label { text-decoration:line-through; text-decoration-thickness:2px; color:var(--muted); }
 
@@ -121,7 +125,7 @@ input[type=date]:focus, input[type=time]:focus { outline:3px solid var(--pink); 
 textarea { width:100%; font:inherit; font-weight:600; color:var(--ink); background:#fff; border:var(--out); border-radius:14px; padding:12px 14px; box-shadow:3px 3px 0 var(--ink); resize:vertical; }
 textarea:focus { outline:3px solid var(--pink); outline-offset:2px; }
 .chiprow { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-button.chip { font-size:.9rem; padding:5px 12px; background:var(--mint); box-shadow:2px 2px 0 var(--ink); }
+button.chip { font-size:.9rem; padding:5px 12px; color:var(--ink); text-shadow:none; background:var(--mint); box-shadow:2px 2px 0 var(--ink); }
 button.chip:hover { background:#9aecd3; }
 
 /* Zusammenfassung */
@@ -141,3 +145,31 @@ ul.shop { list-style:none; padding:0; margin:0; }
 ul.shop li { padding:7px 0 7px 30px; position:relative; border-bottom:2px dotted var(--lav); }
 ul.shop li:last-child { border:0; }
 ul.shop li::before { content:"🛒"; position:absolute; left:0; font-size:.95rem; }
+
+
+/* ===== Kawaii / Manga v2 ===== */
+.sparkle { position:absolute; width:22px; height:22px; background:#fff6a8; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); animation:twinkle 3s ease-in-out infinite; opacity:.9; filter:drop-shadow(0 0 3px #fff); }
+@keyframes twinkle { 0%,100% { opacity:.2; rotate:0deg; } 50% { opacity:1; rotate:20deg; } }
+
+.mascot { filter:drop-shadow(4px 4px 0 rgba(42,27,61,.25)); overflow:visible; }
+.mascot-wrap { position:relative; display:inline-block; animation:bob 2.4s ease-in-out infinite; }
+.sfx { position:absolute; font-weight:800; font-size:.95rem; background:#fff; color:var(--red); border:2px solid var(--ink); border-radius:10px; padding:1px 9px; box-shadow:2px 2px 0 var(--ink); white-space:nowrap; }
+.sfx.s1 { right:-78px; top:6px; transform:rotate(8deg); }
+.sfx.s2 { left:-54px; top:112px; transform:rotate(-9deg); color:#3a86ff; }
+.sfx-tag { font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:.8rem; color:var(--red); background:#fff; border:2px solid var(--ink); border-radius:999px; padding:1px 10px; transform:rotate(2deg); }
+.sfx-inline { color:var(--pink); }
+
+/* Speedlines hinter dem Hero */
+.hero { position:relative; isolation:isolate; }
+.hero::before { content:""; position:absolute; inset:-30px -18px 0; z-index:-1; border-radius:24px;
+  background:repeating-conic-gradient(from 0deg at 50% 38%, rgba(255,92,158,.20) 0 2.5deg, transparent 2.5deg 9deg);
+  -webkit-mask-image:radial-gradient(circle at 50% 38%, transparent 14%, #000 62%, transparent 100%);
+  mask-image:radial-gradient(circle at 50% 38%, transparent 14%, #000 62%, transparent 100%); }
+.hero h1 { font-size:2.1rem; }
+.kana { background:var(--ink); color:#fff6a8; }
+
+/* Hanko-Stempel auf dem Gutschein */
+.hanko { position:absolute; right:18px; top:14px; width:54px; height:54px; display:grid; place-items:center; font-size:1.9rem; font-weight:800; color:#e5283c; border:3px solid #e5283c; border-radius:10px; transform:rotate(10deg); opacity:.85; font-family:"Hiragino Mincho ProN","Noto Serif CJK JP",serif; }
+.ticket small { background:var(--red); }
+.card h3 { font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif; font-weight:400; }
+@media (max-width:480px) { .sfx.s1 { right:-60px; } .sfx.s2 { left:-40px; } .hero h1 { font-size:1.7rem; } }

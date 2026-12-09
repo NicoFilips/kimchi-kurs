@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, reactive, watch } from 'vue'
 import { HEATS, recipes, gearBase, wishChips } from './data.js'
+import Mascot from './Mascot.vue'
 import { intro } from './intro.js'
 import { addDays, toIsoDate, downloadIcs } from './ics.js'
 
@@ -11,12 +12,14 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {
 const introStep = ref(0)
 const inIntro = computed(() => introStep.value < intro.length)
 const step = ref(0)
+const recipeChosen = ref(!!recipes[saved.recipeId])
+const heatChosen = ref(!!HEATS[saved.heat])
 const recipeId = ref(recipes[saved.recipeId] ? saved.recipeId : 'baechu')
 const heat = ref(HEATS[saved.heat] ? saved.heat : 'mittel')
 const wishes = ref(typeof saved.wishes === 'string' ? saved.wishes : '')
 
-watch([recipeId, heat, wishes], () => {
-  try { localStorage.setItem(STORE, JSON.stringify({ recipeId: recipeId.value, heat: heat.value, wishes: wishes.value })) } catch {}
+watch([recipeId, heat, wishes, recipeChosen, heatChosen], () => {
+  try { localStorage.setItem(STORE, JSON.stringify({ recipeId: recipeChosen.value ? recipeId.value : null, heat: heatChosen.value ? heat.value : null, wishes: wishes.value })) } catch {}
 })
 
 const recipe = computed(() => recipes[recipeId.value])
@@ -99,6 +102,7 @@ async function sendMsg() {
 
 <template>
   <div class="sakura" aria-hidden="true">
+    <i v-for="n in 9" :key="'sp' + n" class="sparkle" :style="{ left: (n * 41 + 7) % 96 + '%', top: (n * 29 + 11) % 88 + '%', animationDelay: -(n * 0.7) + 's', transform: `scale(${0.6 + (n % 4) * 0.25})` }"></i>
     <span v-for="(p, i) in petals" :key="i" :style="{ left: p.left + '%', width: p.size + 'px', height: p.size + 'px', animationDuration: p.dur + 's', animationDelay: p.delay + 's' }"></span>
   </div>
   <main>
@@ -107,7 +111,7 @@ async function sendMsg() {
     <!-- Einstiegs-Nachrichten -->
     <section v-if="inIntro" :key="'intro' + introStep" class="step intro">
       <div class="hero">
-        <div class="emoji">{{ intro[introStep].emoji }}</div>
+        <div class="mascot-wrap"><Mascot :mood="intro[introStep].mood" :size="140" /></div>
         <h1>{{ intro[introStep].title }}</h1>
       </div>
       <div class="card msg">{{ intro[introStep].text }}</div>
@@ -118,12 +122,13 @@ async function sendMsg() {
     <!-- 0: Gutschein -->
     <section v-else-if="step === 0" class="step">
       <div class="hero">
-        <div class="emoji">🥬🌶️</div>
-        <div class="kana">キムチ・アカデミー</div>
+        <div class="mascot-wrap"><Mascot mood="happy" :size="170" /><span class="sfx s1">頑張って!</span><span class="sfx s2">화이팅!</span></div>
+        <div class="kana">キムチ · 김치 · アカデミー</div>
         <h1>Dein Kimchi-Kurs zu Hause</h1>
         <div class="bubble">Ein Geschenk für zwei: gemeinsam Kimchi machen, in der eigenen Küche, ganz ohne Kurs-Termin!</div>
       </div>
       <div class="ticket">
+        <span class="hanko">福</span>
         <small>Gutschein</small>
         <h2 style="margin-top:.3em">1× Kimchi-Kurs für 2 Personen</h2>
         <p>Alle Zutaten und alles Zubehör werden besorgt und vorbereitet. Du musst nur noch zusammen mit mir loslegen.</p>
@@ -134,10 +139,10 @@ async function sendMsg() {
 
     <!-- 1: Rezept -->
     <section v-else-if="step === 1" class="step">
-      <h2><span class="ep">EP 1</span>Welches Kimchi soll es sein?</h2>
+      <h2><span class="ep">EP 1</span><span class="sfx-tag">ワクワク</span>Welches Kimchi soll es sein?</h2>
       <p class="muted">Drei Klassiker, alle vegan. Such dir eins aus, den Rest besorge ich.</p>
       <div class="recipes">
-        <button v-for="(r, id) in recipes" :key="id" class="choice recipe" :class="{ sel: recipeId === id }" @click="recipeId = id">
+        <button v-for="(r, id) in recipes" :key="id" class="choice recipe" :class="{ sel: recipeChosen && recipeId === id }" @click="recipeId = id; recipeChosen = true">
           <span class="big">{{ r.emoji }}</span>
           <b>{{ r.name }} <small class="kr">{{ r.korean }}</small></b>
           <span>{{ r.desc }}</span>
@@ -147,24 +152,24 @@ async function sendMsg() {
       <div class="card">
         <b>Alle Rezepte sind vegan.</b> Statt Fischsauce und Garnelen sorgen Sojasauce, Miso und Kombu (Seetang) für den typischen Umami-Geschmack.
       </div>
-      <div class="nav"><button class="ghost" @click="go(0)">← Zurück</button><button @click="go(2)">Weiter →</button></div>
+      <div class="nav"><button class="ghost" @click="go(0)">← Zurück</button><button :disabled="!recipeChosen" @click="go(2)">Weiter →</button></div>
     </section>
 
     <!-- 2: Schärfe -->
     <section v-else-if="step === 2" class="step">
-      <h2><span class="ep">EP 2</span>Wie scharf soll es sein?</h2>
+      <h2><span class="ep">EP 2</span><span class="sfx-tag">ヒリヒリ</span>Wie scharf soll es sein?</h2>
       <p class="muted">Das beeinflusst den Geschmack am meisten.</p>
       <div class="choices">
-        <button v-for="(h, key) in HEATS" :key="key" class="choice" :class="{ sel: heat === key }" @click="heat = key">
+        <button v-for="(h, key) in HEATS" :key="key" class="choice" :class="{ sel: heatChosen && heat === key }" @click="heat = key; heatChosen = true">
           <b>{{ h.label }}</b><span>{{ recipe.spoons[key] }} EL Gochugaru. {{ h.text }}</span>
         </button>
       </div>
-      <div class="nav"><button class="ghost" @click="go(1)">← Zurück</button><button @click="go(3)">Weiter →</button></div>
+      <div class="nav"><button class="ghost" @click="go(1)">← Zurück</button><button :disabled="!heatChosen" @click="go(3)">Weiter →</button></div>
     </section>
 
     <!-- 3: Wünsche -->
     <section v-else-if="step === 3" class="step">
-      <h2><span class="ep">EP 3</span>Noch Extra-Wünsche?</h2>
+      <h2><span class="ep">EP 3</span><span class="sfx-tag">ドキドキ</span>Noch Extra-Wünsche?</h2>
       <p class="muted">Etwas, das unbedingt rein soll, oder auf keinen Fall? Schreib es einfach auf (optional).</p>
       <div class="card">
         <textarea v-model="wishes" rows="4" maxlength="500" placeholder="z. B. mehr Knoblauch, keine Frühlingszwiebeln, dazu Reis und Tofu …"></textarea>
@@ -177,7 +182,7 @@ async function sendMsg() {
 
     <!-- 4: Material -->
     <section v-else-if="step === 4" class="step">
-      <h2><span class="ep">EP 4</span>Das liegt bereit</h2>
+      <h2><span class="ep">EP 4</span><span class="sfx-tag">ルンルン</span>Das liegt bereit</h2>
       <p class="muted">{{ recipe.batch }} Hake ab, was ihr schon auf dem Tisch habt.</p>
       <div class="card">
         <h3>Zutaten · {{ recipe.name }}</h3>
@@ -200,7 +205,7 @@ async function sendMsg() {
 
     <!-- 5: Zeitplan -->
     <section v-else-if="step === 5" class="step">
-      <h2><span class="ep">EP 5</span>So läuft der Kurs ab</h2>
+      <h2><span class="ep">EP 5</span><span class="sfx-tag">コトコト</span>So läuft der Kurs ab</h2>
       <p>Kimchi braucht nicht nur einen Nachmittag. Danach arbeitet es noch von allein ein paar Tage in eurer Küche.</p>
       <div class="timeline">
         <div v-for="t in recipe.timeline" :key="t[0]"><span class="tag">{{ t[0] }}</span><b>{{ t[1] }}</b> {{ t[2] }}</div>
@@ -211,7 +216,7 @@ async function sendMsg() {
 
     <!-- 6: Tag 1 -->
     <section v-else-if="step === 6" class="step">
-      <h2><span class="ep">EP 6</span>Tag 1 – Ansetzen · {{ recipe.name }}</h2>
+      <h2><span class="ep">EP 6</span><span class="sfx-tag">ぐつぐつ</span>Tag 1 – Ansetzen · {{ recipe.name }}</h2>
       <ol class="steps">
         <li v-for="(s, i) in recipe.steps" :key="recipeId + i">
           <span v-html="s.html"></span>
@@ -224,7 +229,7 @@ async function sendMsg() {
 
     <!-- 7: Gären -->
     <section v-else-if="step === 7" class="step">
-      <h2><span class="ep">EP 7</span>{{ recipe.ferm.title }}</h2>
+      <h2><span class="ep">EP 7</span><span class="sfx-tag">ぷくぷく</span>{{ recipe.ferm.title }}</h2>
       <div class="card">
         <h3>Täglich (2 Minuten)</h3>
         <ul><li v-for="(d, i) in recipe.ferm.daily" :key="i" v-html="d"></li></ul>
@@ -273,7 +278,8 @@ async function sendMsg() {
       </div>
 
       <div class="card" style="text-align:center">
-        <h3>Viel Spaß! 🥬</h3>
+        <Mascot mood="star" :size="110" />
+        <h3>Viel Spaß! <span class="sfx-inline">キラキラ</span></h3>
         <p>Danach gibt es Kimchi-Reis, Kimchi-Jjigae oder einfach pur zum Reis.</p>
       </div>
       <div class="nav"><button class="ghost" @click="go(7)">← Zurück</button></div>
