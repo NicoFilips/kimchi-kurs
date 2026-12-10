@@ -143,7 +143,7 @@ async function sendMsg() {
         <h1>{{ intro[introStep].title }}</h1>
       </div>
       <div class="card msg">{{ intro[introStep].text }}</div>
-      <div class="dots"><i v-for="(_, i) in intro" :key="i" :class="{ on: i === introStep }"></i></div>
+      <div v-if="intro.length > 1" class="dots"><i v-for="(_, i) in intro" :key="i" :class="{ on: i === introStep }"></i></div>
       <div style="text-align:center"><button @click="nextIntro">{{ intro[introStep].button }}</button></div>
     </section>
 

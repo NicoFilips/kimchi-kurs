@@ -5,23 +5,16 @@
 export const intro = [
   {
     figure: 'mandu',
-    mood: 'round',
-    title: 'Platzhalter: Nachricht 1',
-    text: 'Hier kommt deine erste Nachricht hin.\n\nDu kannst mehrere Absätze schreiben.',
-    button: 'Weiter zur nächsten Nachricht →',
+    mood: 'happy',
+    title: 'Hallo Maus!',
+    text: 'Schön, dass du da bist und den QR-Code gescannt hast.\n\nIch habe mir überlegt, dass ein Kimchi-Kurs cool wäre, und dieser beginnt genau hier.\n\nWenn du auf „Weiter“ klickst, kommt ein interaktiver Guide, mit dem du dir dein Lieblings-Kimchi-Rezept zusammenstellst.',
+    button: 'Weiter →',
   },
   {
     figure: 'chili',
-    mood: 'happy',
-    title: 'Platzhalter: Nachricht 2',
-    text: 'Hier kommt deine zweite Nachricht hin.',
-    button: 'Bist du bereit für die nächste Nachricht? →',
-  },
-  {
-    figure: 'onggi',
-    mood: 'star',
-    title: 'Platzhalter: Nachricht 3',
-    text: 'Hier kommt deine dritte Nachricht hin.',
-    button: 'Wenn du neugierig bist, worum es hier geht, klick auf den nächsten Button →',
+    mood: 'round',
+    title: 'Platzhalter',
+    text: 'Hier kommt noch dein Text hin.\n\nSchreib so viel du magst, die Seite wächst einfach mit.',
+    button: 'Weiter →',
   },
 ]
