@@ -1,21 +1,39 @@
 <script setup>
-// Kleines Kawaii-Maskottchen: ein Kohlkopf mit Chili-Paste. mood: round | happy | star
-defineProps({ mood: { type: String, default: 'round' }, size: { type: Number, default: 150 } })
+// Kawaii-Maskottchen. figure: glas | chili | mandu | onggi. mood: round | happy | star
+defineProps({ figure: { type: String, default: 'glas' }, mood: { type: String, default: 'round' }, size: { type: Number, default: 150 } })
 </script>
 
 <template>
   <svg class="mascot" :width="size" :height="size" viewBox="0 0 200 200" aria-hidden="true">
-    <!-- Sprössling -->
-    <path d="M100 30 C96 10 82 6 72 10 C78 18 88 22 100 30Z" fill="#8bd45f" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M100 30 C106 14 120 10 130 16 C122 22 112 26 100 30Z" fill="#a6e37a" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round"/>
-    <!-- Körper -->
-    <path d="M30 120 C20 62 68 28 100 28 C140 28 182 62 170 120 C165 165 130 186 100 186 C68 186 35 165 30 120Z" fill="#eefacc" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round"/>
-    <!-- Blattadern -->
-    <path d="M100 40 C96 70 98 90 100 100" stroke="#bfe28a" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M60 58 C75 72 82 82 86 96 M142 60 C128 72 120 82 116 96" stroke="#bfe28a" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <!-- Chili-Paste -->
-    <path d="M52 52 C70 38 100 36 118 40 C112 52 104 54 96 50 C86 62 74 58 66 66 C58 66 52 60 52 52Z" fill="#ff5c6c" stroke="#2a1b3d" stroke-width="4" stroke-linejoin="round"/>
-    <circle cx="140" cy="62" r="7" fill="#ff5c6c" stroke="#2a1b3d" stroke-width="3"/>
+    <!-- chili -->
+    <g v-if="figure === 'chili'">
+      <path d="M100 44 C112 44 172 52 172 112 C172 160 134 180 104 184 C86 187 70 196 52 190 C66 184 66 178 58 172 C38 158 26 138 28 108 C30 62 76 44 100 44Z" fill="#ff5c6c" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M62 52 C70 36 88 34 94 34 C92 20 100 8 116 8 L120 18 C110 20 108 26 110 34 C124 34 136 40 142 52 C128 48 122 62 108 52 C98 66 86 50 78 60 C74 52 70 50 62 52Z" fill="#8bd45f" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M46 98 C48 82 58 72 70 68" fill="none" stroke="#ffb3bb" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <!-- glas -->
+    <g v-else-if="figure === 'glas'">
+      <path d="M48 50 H152 C152 62 172 68 172 92 V162 C172 178 160 186 144 186 H56 C40 186 28 178 28 162 V92 C28 68 48 62 48 50Z" fill="#ff8a5c" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M42 24 H158 C164 24 166 28 166 34 V46 C166 52 162 54 156 54 H44 C38 54 34 52 34 46 V34 C34 28 36 24 42 24Z" fill="#8fd8ff" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M40 78 C58 68 70 90 90 80 C108 70 128 90 160 76" fill="none" stroke="#2a1b3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M42 100 V150" fill="none" stroke="#ffd0b8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M62 166 q12 -10 24 0 q-12 8 -24 0Z" fill="#eefacc" stroke="#2a1b3d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M118 168 q14 -12 28 -2 q-14 10 -28 2Z" fill="#ff5c6c" stroke="#2a1b3d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <!-- mandu -->
+    <g v-else-if="figure === 'mandu'">
+      <path d="M16 152 C16 92 54 50 100 50 C146 50 184 92 184 152 C184 174 150 182 100 182 C50 182 16 174 16 152Z" fill="#fff0d4" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M52 76 C48 60 62 50 72 60 C72 42 92 36 100 50 C108 36 128 42 128 60 C138 50 152 60 148 76 C132 66 118 68 100 70 C82 68 68 66 52 76Z" fill="#fff0d4" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M72 60 L78 70 M100 50 V70 M128 60 L122 70" fill="none" stroke="#e5c597" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <!-- onggi -->
+    <g v-else>
+      <path d="M52 52 C20 70 18 112 34 150 C44 176 62 188 100 188 C138 188 156 176 166 150 C182 112 180 70 148 52Z" fill="#c9825a" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M40 48 C40 36 70 30 100 30 C130 30 160 36 160 48 C160 60 130 64 100 64 C70 64 40 60 40 48Z" fill="#a8653f" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M86 32 C86 18 114 18 114 32Z" fill="#a8653f" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M42 94 C42 108 44 122 50 134" fill="none" stroke="#e7b08c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M50 170 q12 -8 24 0 t24 0 t24 0 t24 0" fill="none" stroke="#8a4d2f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
     <!-- Augen -->
     <g v-if="mood === 'happy'" stroke="#2a1b3d" stroke-width="6" fill="none" stroke-linecap="round">
       <path d="M54 116 Q68 98 82 116"/><path d="M118 116 Q132 98 146 116"/>

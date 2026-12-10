@@ -1,15 +1,16 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
-import { HEATS, recipes, gearBase } from './data.js'
+import { HEATS, recipes, gearBase, wishChips, customize } from './data.js'
 
-const props = defineProps({ id: String, heat: String })
+const props = defineProps({ id: String, heat: String, extras: Array })
 
 const recipe = computed(() => recipes[props.id])
-const ingList = computed(() => recipe.value.ingredients(recipe.value.spoons[props.heat]))
+const custom = computed(() => customize(props.id, props.heat, props.extras))
+const ingList = computed(() => custom.value.ingredients)
 const gearList = computed(() => [recipe.value.glass, ...(recipe.value.extraGear || []), ...gearBase])
 
 // Abhaken: pro Rezept und Schärfe getrennt im localStorage (nur auf diesem Gerät)
-const key = computed(() => `kimchi-einkauf:${props.id}:${props.heat}`)
+const key = computed(() => `kimchi-einkauf:${props.id}:${props.heat}:${[...props.extras].sort()}`)
 const checked = reactive({ ing: {}, gear: {} })
 watch(key, (k) => {
   let v = {}
@@ -32,7 +33,7 @@ const copied = ref(false)
 async function copyLink() {
   try { await navigator.clipboard.writeText(location.href); copied.value = true; setTimeout(() => (copied.value = false), 2500) } catch { prompt('Link kopieren:', location.href) }
 }
-const link = (id, heat) => `#/rezept/${id}?schaerfe=${heat}`
+const link = (id, heat) => `#/rezept/${id}?schaerfe=${heat}${props.extras.length ? '&wunsch=' + props.extras.join(',') : ''}`
 </script>
 
 <template>
@@ -46,6 +47,8 @@ const link = (id, heat) => `#/rezept/${id}?schaerfe=${heat}`
     <nav class="tabs" aria-label="Schärfe wählen">
       <a v-for="(h, hid) in HEATS" :key="hid" class="tab heat" :class="{ on: hid === heat }" :href="link(id, hid)">{{ h.label }}</a>
     </nav>
+
+    <p v-if="extras.length"><b>Mit euren Wünschen:</b> {{ extras.map((k) => wishChips[k].label).join(', ') }}</p>
 
     <div class="card">
       <div class="count"><b>{{ done }} / {{ total }}</b> besorgt <span v-if="done === total">🎉 Alles da!</span></div>
@@ -75,13 +78,13 @@ const link = (id, heat) => `#/rezept/${id}?schaerfe=${heat}`
     <div class="card">
       <h3>📖 Zubereitung</h3>
       <ol class="steps">
-        <li v-for="(s, i) in recipe.steps" :key="id + 's' + i">
+        <li v-for="(s, i) in custom.steps" :key="id + 's' + i">
           <span v-html="s.html"></span>
           <div v-if="s.tip" class="tip">{{ s.tip }}</div>
         </li>
       </ol>
       <h3>⏳ Danach</h3>
-      <p v-html="recipe.ferm.fridge"></p>
+      <p v-html="custom.fridge"></p>
     </div>
   </section>
 </template>

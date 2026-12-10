@@ -31,34 +31,35 @@ export const recipes = {
     spoons: { mild: 3, mittel: 5, scharf: 8 },
     glass: '2 saubere Gläser (je ca. 1 L) mit Deckel',
     extraGear: ['Kleiner Topf für den Klebreis-Brei'],
-    ingredients: (g) => [
+    ingredients: (g, w) => [
       '1 Chinakohl (ca. 1,5–2 kg)',
       'Grobes Meersalz ohne Jod: ca. 3 % vom Kohlgewicht (ca. 50 g)',
       `${g} EL Gochugaru (koreanische Chiliflocken, Asia-Laden)`,
       '2 EL Klebreismehl (Asia-Laden)',
-      '8 Knoblauchzehen',
+      `${w.knoblauch ? 14 : 8} Knoblauchzehen`,
       '2–3 cm Ingwer',
       '½ Zwiebel',
       '3 EL Sojasauce',
       '1 EL helles Miso',
       '1 EL Zucker (oder ½ geriebener Apfel / Birne)',
       '1 TL Kombu-Pulver oder 1 Stück Kombu, fein gehackt (für den Umami-Geschmack)',
-      '4 Frühlingszwiebeln, in 3 cm Stücken',
-      '1 kleine Karotte, in Streifen',
-      '100 g Rettich oder Daikon, in Streifen',
-    ],
+      !w.ohneZwiebel && '4 Frühlingszwiebeln, in 3 cm Stücken',
+      w.gemuese ? '2 Karotten, in Streifen' : '1 kleine Karotte, in Streifen',
+      `${w.gemuese ? 200 : 100} g Rettich oder Daikon, in Streifen`,
+      w.suess && '1 Nashi-Birne oder süßer Apfel (zusätzlich)',
+    ].filter(Boolean),
     timeline: [
       ['Tag 1', 'Ansetzen', '(ca. 3 Std., davon die Hälfte Wartezeit)'],
       ['Tag 2–3', 'Gären lassen', 'bei Zimmertemperatur, täglich kurz prüfen'],
       ['Tag 3–4', 'In den Kühlschrank', 'und ab dann nach Lust und Laune probieren'],
     ],
-    steps: [
+    steps: (w) => [
       { html: '<b>Kohl vorbereiten.</b> Den Chinakohl der Länge nach vierteln, den Strunk unten etwas einschneiden, die Viertel dann in ca. 4–5 cm breite Stücke schneiden.' },
       { html: '<b>Salzen.</b> Kohl in die große Schüssel geben und mit dem Salz (ca. 3 % vom Kohlgewicht) mischen. <b>1,5 Stunden stehen lassen</b> und alle 30 Minuten durchmengen. Der Kohl wird weich und gibt viel Wasser ab.', tip: 'Test: Ein Kohlblatt lässt sich biegen, ohne zu brechen. Dann ist er fertig.' },
       { html: '<b>Klebreis-Brei kochen</b> (in der Wartezeit). 2 EL Klebreismehl mit 250 ml Wasser unter Rühren aufkochen, bis es dickflüssig wird (ca. 3 Min.). Dann abkühlen lassen. Der Brei bindet die Paste und füttert die Bakterien.' },
-      { html: '<b>Paste anrühren.</b> Knoblauch, Ingwer und Zwiebel fein pürieren oder reiben. Mit dem abgekühlten Brei, Gochugaru, Sojasauce, Miso, Zucker und Kombu-Pulver zu einer Paste verrühren.' },
+      { html: `<b>Paste anrühren.</b> Knoblauch, Ingwer und Zwiebel fein pürieren oder reiben. Mit dem abgekühlten Brei, Gochugaru, Sojasauce, Miso, Zucker und Kombu-Pulver zu einer Paste verrühren.${w.suess ? ' Die Birne (oder den Apfel) fein reiben und mit unterrühren.' : ''}` },
       { html: '<b>Kohl waschen.</b> Den Kohl 3× in kaltem Wasser spülen und gut abtropfen lassen (Salz raus, aber nicht schrubben).' },
-      { html: '<b>Mischen.</b> <b>Handschuhe an!</b> Frühlingszwiebeln, Karotte und Rettich zum Kohl geben und die Paste gründlich einmassieren, bis alles rot glänzt.' },
+      { html: `<b>Mischen.</b> <b>Handschuhe an!</b> ${w.ohneZwiebel ? 'Karotte und Rettich' : 'Frühlingszwiebeln, Karotte und Rettich'} zum Kohl geben und die Paste gründlich einmassieren, bis alles rot glänzt.` },
       { html: '<b>Abfüllen.</b> In die Gläser pressen, fest nach unten drücken, bis Saft aufsteigt. <b>Mindestens 3 cm Platz oben lassen</b>, da es beim Gären schäumt.' },
       { html: '<b>Gären lassen.</b> Deckel locker aufsetzen und das Glas auf einen Teller stellen (falls etwas überläuft). Zimmertemperatur, nicht in die direkte Sonne.' },
     ],
@@ -86,30 +87,32 @@ export const recipes = {
     spoons: { mild: 2, mittel: 3, scharf: 5 },
     glass: '1 sauberes Glas (ca. 1 L) mit Deckel',
     extraGear: ['Kleiner Topf für den Klebreis-Brei'],
-    ingredients: (g) => [
+    ingredients: (g, w) => [
       '1 kg Rettich oder Daikon',
       '1 EL Salz (grob, ohne Jod)',
       '2 EL Zucker (1 EL zum Salzen, 1 EL für die Paste)',
       `${g} EL Gochugaru (koreanische Chiliflocken, Asia-Laden)`,
       '1 EL Klebreismehl (Asia-Laden)',
-      '4 Knoblauchzehen',
+      `${w.knoblauch ? 7 : 4} Knoblauchzehen`,
       '1 cm Ingwer',
       '1½ EL Sojasauce',
       '1 TL helles Miso',
       '1 TL Kombu-Pulver (für den Umami-Geschmack)',
-      '3 Frühlingszwiebeln, in 3 cm Stücken',
-    ],
+      !w.ohneZwiebel && '3 Frühlingszwiebeln, in 3 cm Stücken',
+      w.gemuese && '1 große Karotte, in Streifen',
+      w.suess && '1 Nashi-Birne oder süßer Apfel',
+    ].filter(Boolean),
     timeline: [
       ['Tag 1', 'Ansetzen', '(ca. 1 Std., davon die Hälfte Wartezeit)'],
       ['Tag 2', 'Gären lassen', 'bei Zimmertemperatur, Rettich gärt schneller als Kohl'],
       ['Tag 3', 'In den Kühlschrank', 'und ab dann nach Lust und Laune probieren'],
     ],
-    steps: [
+    steps: (w) => [
       { html: '<b>Rettich vorbereiten.</b> Den Rettich schälen und in ca. 2 cm große Würfel schneiden.' },
       { html: '<b>Salzen.</b> Würfel mit 1 EL Salz und 1 EL Zucker mischen und <b>30 Minuten stehen lassen</b>, dabei einmal umrühren.', tip: 'Der Rettich gibt Saft ab. Nicht wegschütten, den braucht ihr gleich noch!' },
       { html: '<b>Klebreis-Brei kochen</b> (in der Wartezeit). 1 EL Klebreismehl mit 120 ml Wasser unter Rühren aufkochen, bis es dickflüssig wird (ca. 2 Min.). Dann abkühlen lassen.' },
-      { html: '<b>Paste anrühren.</b> Knoblauch und Ingwer fein reiben. Mit dem abgekühlten Brei, Gochugaru, Sojasauce, Miso, 1 EL Zucker und Kombu-Pulver zu einer Paste verrühren.' },
-      { html: '<b>Mischen.</b> Rettich abgießen und den Saft auffangen. <b>Handschuhe an!</b> Rettich, Paste und Frühlingszwiebeln gründlich vermengen, bis alle Würfel rot sind.' },
+      { html: `<b>Paste anrühren.</b> Knoblauch und Ingwer fein reiben. Mit dem abgekühlten Brei, Gochugaru, Sojasauce, Miso, 1 EL Zucker und Kombu-Pulver zu einer Paste verrühren.${w.suess ? ' Die Birne (oder den Apfel) fein reiben und mit unterrühren.' : ''}` },
+      { html: `<b>Mischen.</b> Rettich abgießen und den Saft auffangen. <b>Handschuhe an!</b> ${['Rettich', 'Paste', !w.ohneZwiebel && 'Frühlingszwiebeln', w.gemuese && 'Karotte'].filter(Boolean).join(', ')} gründlich vermengen, bis alle Würfel rot sind.` },
       { html: '<b>Abfüllen.</b> Fest ins Glas drücken, 2–3 EL vom aufgefangenen Saft dazugeben. <b>Mindestens 3 cm Platz oben lassen</b>, da es beim Gären schäumt.' },
       { html: '<b>Gären lassen.</b> Deckel locker aufsetzen und das Glas auf einen Teller stellen. <b>1–2 Tage</b> bei Zimmertemperatur, nicht in die direkte Sonne.' },
     ],
@@ -136,28 +139,30 @@ export const recipes = {
     batch: 'Für ca. 1 großes Glas (etwa 1 Liter).',
     spoons: { mild: 2, mittel: 3, scharf: 5 },
     glass: '1 sauberes Glas (ca. 1 L) mit Deckel',
-    ingredients: (g) => [
+    ingredients: (g, w) => [
       '6 kleine Gurken (ca. 700 g, am besten Mini- oder Einlegegurken)',
       '2 EL Salz (grob, ohne Jod)',
       `${g} EL Gochugaru (koreanische Chiliflocken, Asia-Laden)`,
-      '4 Knoblauchzehen',
+      `${w.knoblauch ? 7 : 4} Knoblauchzehen`,
       '1 cm Ingwer',
       '2 EL Sojasauce',
       '1 TL helles Miso',
       '1 TL Zucker',
       '1 TL Kombu-Pulver (für den Umami-Geschmack)',
-      '3 Frühlingszwiebeln, fein geschnitten',
-      '1 kleine Karotte, in feinen Streifen',
-    ],
+      !w.ohneZwiebel && '3 Frühlingszwiebeln, fein geschnitten',
+      w.gemuese ? '2 Karotten, in feinen Streifen' : '1 kleine Karotte, in feinen Streifen',
+      w.gemuese && '100 g Rettich oder Daikon, in feinen Streifen',
+      w.suess && '½ Nashi-Birne oder süßer Apfel',
+    ].filter(Boolean),
     timeline: [
       ['Tag 1', 'Ansetzen', '(ca. 1 Std., davon die Hälfte Wartezeit)'],
       ['Tag 2', 'Gären lassen', 'ca. 12–24 Std. bei Zimmertemperatur'],
       ['Tag 2–3', 'In den Kühlschrank', 'und innerhalb einer Woche aufessen'],
     ],
-    steps: [
+    steps: (w) => [
       { html: '<b>Gurken vorbereiten.</b> Waschen, Enden abschneiden und in ca. 6–7 cm lange Stücke schneiden. Jedes Stück von oben <b>kreuzweise einschneiden</b>, aber nicht ganz durch: unten ca. 1 cm stehen lassen.' },
       { html: '<b>Salzen.</b> 2 EL Salz in 500 ml heißem Wasser lösen, über die Gurken gießen und <b>30 Minuten ziehen lassen</b>. Dann abgießen und leicht ausdrücken.', tip: 'Test: Die Gurkenstücke lassen sich leicht biegen, ohne zu brechen.' },
-      { html: '<b>Füllung anrühren</b> (in der Wartezeit). Knoblauch und Ingwer fein reiben. Mit Gochugaru, Sojasauce, Miso, Zucker, Kombu-Pulver und 2 EL Wasser verrühren. Frühlingszwiebeln und Karotte unterheben.' },
+      { html: `<b>Füllung anrühren</b> (in der Wartezeit). Knoblauch und Ingwer fein reiben. Mit Gochugaru, Sojasauce, Miso, Zucker, Kombu-Pulver und 2 EL Wasser verrühren.${w.suess ? ' Die Birne (oder den Apfel) fein reiben und mit unterrühren.' : ''} ${[!w.ohneZwiebel && 'Frühlingszwiebeln', 'Karotte', w.gemuese && 'Rettich'].filter(Boolean).join(', ')} unterheben.` },
       { html: '<b>Füllen.</b> <b>Handschuhe an!</b> Die Füllung in die Einschnitte der Gurken drücken.' },
       { html: '<b>Abfüllen.</b> Die Gurken ins Glas schichten. Die übrige Füllung mit 3 EL Wasser verdünnen und darübergießen. <b>Mindestens 3 cm Platz oben lassen.</b>' },
       { html: '<b>Gären lassen.</b> Deckel locker aufsetzen und das Glas auf einen Teller stellen. <b>Ca. 12–24 Stunden</b> bei Zimmertemperatur, nicht in die direkte Sonne.' },
@@ -176,10 +181,27 @@ export const recipes = {
   },
 }
 
-export const wishChips = [
-  'Extra Knoblauch',
-  'Ohne Frühlingszwiebeln',
-  'Mehr Gemüse',
-  'Eher säuerlich',
-  'Eher süßlich',
-]
+// Extra-Wünsche: jeder ändert das Rezept (Zutaten, Schritte oder Gärzeit)
+export const wishChips = {
+  knoblauch: { label: 'Extra Knoblauch', effect: 'Fast doppelt so viel Knoblauch.' },
+  ohneZwiebel: { label: 'Ohne Frühlingszwiebeln', effect: 'Frühlingszwiebeln fallen weg.' },
+  gemuese: { label: 'Mehr Gemüse', effect: 'Mehr Karotte und Rettich.' },
+  sauer: { label: 'Eher säuerlich', effect: 'Einen Tag länger gären.', not: 'suess' },
+  suess: { label: 'Eher süßlich', effect: 'Mit Birne oder Apfel, früher kühlen. Fruchtig-mild, nicht zuckrig.', not: 'sauer' },
+}
+
+export function customize(id, heat, extras) {
+  const r = recipes[id]
+  const w = Object.fromEntries(extras.map((k) => [k, true]))
+  const taste = w.sauer
+    ? ' <b>Euer Wunsch „säuerlich“:</b> Lasst es einen Tag länger bei Zimmertemperatur stehen und probiert täglich.'
+    : w.suess
+      ? ' <b>Euer Wunsch „süßlich“:</b> Stellt es kühl, sobald es leicht prickelt. Je länger es gärt, desto mehr Süße wird zu Säure.'
+      : ''
+  return {
+    ingredients: r.ingredients(r.spoons[heat], w),
+    steps: r.steps(w),
+    fridge: r.ferm.fridge + taste,
+    events: r.events.map((e) => (w.sauer && e.key === 'fridge' ? { ...e, offset: e.offset + 1 } : e)),
+  }
+}

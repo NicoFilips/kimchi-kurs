@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, reactive, watch } from 'vue'
-import { HEATS, recipes, gearBase, wishChips } from './data.js'
+import { HEATS, recipes, gearBase, wishChips, customize } from './data.js'
 import Mascot from './Mascot.vue'
 import RecipePage from './RecipePage.vue'
 import { intro } from './intro.js'
@@ -15,15 +15,17 @@ function parseRoute() {
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?')
   const parts = path.split('/')
   if (parts[0] === 'rezept' && recipes[parts[1]]) {
-    const h = new URLSearchParams(qs || '').get('schaerfe')
-    return { id: parts[1], heat: HEATS[h] ? h : 'mittel' }
+    const q = new URLSearchParams(qs || '')
+    const h = q.get('schaerfe')
+    const extras = (q.get('wunsch') || '').split(',').filter((k) => Object.hasOwn(wishChips, k))
+    return { id: parts[1], heat: HEATS[h] ? h : 'mittel', extras }
   }
-  return { id: null, heat: null }
+  return { id: null, heat: null, extras: [] }
 }
 const route = ref(parseRoute())
 window.addEventListener('hashchange', () => { route.value = parseRoute(); window.scrollTo({ top: 0 }) })
 const pageBase = location.origin + location.pathname
-const shopLink = computed(() => `#/rezept/${recipeId.value}?schaerfe=${heat.value}`)
+const shopLink = computed(() => `#/rezept/${recipeId.value}?schaerfe=${heat.value}${extras.value.length ? '&wunsch=' + extras.value.join(',') : ''}`)
 
 const introStep = ref(0)
 const inIntro = computed(() => introStep.value < intro.length)
@@ -34,12 +36,16 @@ const recipeId = ref(recipes[saved.recipeId] ? saved.recipeId : 'baechu')
 const heat = ref(HEATS[saved.heat] ? saved.heat : 'mittel')
 const wishes = ref(typeof saved.wishes === 'string' ? saved.wishes : '')
 
-watch([recipeId, heat, wishes, recipeChosen, heatChosen], () => {
-  try { localStorage.setItem(STORE, JSON.stringify({ recipeId: recipeChosen.value ? recipeId.value : null, heat: heatChosen.value ? heat.value : null, wishes: wishes.value })) } catch {}
+const extras = ref(Array.isArray(saved.extras) ? saved.extras.filter((k) => Object.hasOwn(wishChips, k)) : [])
+
+watch([recipeId, heat, wishes, extras, recipeChosen, heatChosen], () => {
+  try { localStorage.setItem(STORE, JSON.stringify({ recipeId: recipeChosen.value ? recipeId.value : null, heat: heatChosen.value ? heat.value : null, wishes: wishes.value, extras: extras.value })) } catch {}
 })
 
 const recipe = computed(() => recipes[recipeId.value])
-const ingList = computed(() => recipe.value.ingredients(recipe.value.spoons[heat.value]))
+const custom = computed(() => customize(recipeId.value, heat.value, extras.value))
+const ingList = computed(() => custom.value.ingredients)
+const wishText = computed(() => [...extras.value.map((k) => wishChips[k].label), wishes.value.trim()].filter(Boolean).join(', '))
 const gearList = computed(() => [recipe.value.glass, ...(recipe.value.extraGear || []), ...gearBase])
 
 // Sakura-Blüten (deterministisch, damit die Verteilung stabil bleibt)
@@ -49,7 +55,7 @@ const petals = Array.from({ length: 14 }, (_, i) => ({
 
 // Abhaken; beim Rezeptwechsel zurücksetzen
 const checked = reactive({ ing: {}, gear: {} })
-watch(recipeId, () => { checked.ing = {}; checked.gear = {} })
+watch([recipeId, extras], () => { checked.ing = {}; checked.gear = {} })
 
 function nextIntro() {
   introStep.value++
@@ -61,9 +67,11 @@ function go(n) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-function addChip(c) {
-  if (wishes.value.includes(c)) return
-  wishes.value = wishes.value.trim() ? `${wishes.value.trim()}, ${c}` : c
+// Wunsch an/aus; säuerlich und süßlich schließen sich aus
+function toggleWish(k) {
+  extras.value = extras.value.includes(k)
+    ? extras.value.filter((x) => x !== k)
+    : [...extras.value.filter((x) => x !== wishChips[k].not), k]
 }
 
 // Kalender: Standard = nächster Samstag
@@ -73,9 +81,9 @@ function nextSaturday() {
   return toIsoDate(d)
 }
 const plan = ref([])
-watch(recipeId, () => {
+watch([recipeId, extras], () => {
   const start = plan.value[0]?.date || nextSaturday()
-  plan.value = recipe.value.events.map((e) => ({ ...e, date: addDays(start, e.offset) }))
+  plan.value = custom.value.events.map((e) => ({ ...e, date: addDays(start, e.offset) }))
 }, { immediate: true })
 // Ändert man Tag 1, ziehen die anderen mit
 watch(() => plan.value[0]?.date, (d) => {
@@ -93,7 +101,7 @@ const message = computed(() => {
     '🥬 Kimchi-Kurs: meine Auswahl',
     `Rezept: ${recipe.value.name} (${recipe.value.korean})`,
     `Schärfe: ${HEATS[heat.value].label}`,
-    `Wünsche: ${wishes.value.trim() || 'keine'}`,
+    `Wünsche: ${wishText.value || 'keine'}`,
     `Termine: Ansetzen ${fmt(plan.value[0].date)}, prüfen ${fmt(plan.value[1].date)}, Kühlschrank ${fmt(plan.value[2].date)}`,
     '',
     `🔗 Abhakbare Einkaufsliste: ${pageBase}${shopLink.value}`,
@@ -127,11 +135,11 @@ async function sendMsg() {
     <div v-if="!inIntro && !route.id" class="progress"><i :style="{ width: (step / LAST) * 100 + '%' }"></i></div>
 
     <!-- Einstiegs-Nachrichten -->
-    <RecipePage v-if="route.id" :id="route.id" :heat="route.heat" />
+    <RecipePage v-if="route.id" :id="route.id" :heat="route.heat" :extras="route.extras" />
 
     <section v-else-if="inIntro" :key="'intro' + introStep" class="step intro">
       <div class="hero">
-        <div class="mascot-wrap"><Mascot :mood="intro[introStep].mood" :size="140" /></div>
+        <div class="mascot-wrap"><Mascot :figure="intro[introStep].figure" :mood="intro[introStep].mood" :size="140" /></div>
         <h1>{{ intro[introStep].title }}</h1>
       </div>
       <div class="card msg">{{ intro[introStep].text }}</div>
@@ -142,7 +150,7 @@ async function sendMsg() {
     <!-- 0: Gutschein -->
     <section v-else-if="step === 0" class="step">
       <div class="hero">
-        <div class="mascot-wrap"><Mascot mood="happy" :size="170" /><span class="sfx s1">頑張って!</span><span class="sfx s2">화이팅!</span></div>
+        <div class="mascot-wrap"><Mascot figure="glas" mood="happy" :size="170" /><span class="sfx s1">頑張って!</span><span class="sfx s2">화이팅!</span></div>
         <div class="kana">キムチ · 김치 · アカデミー</div>
         <h1>Dein Kimchi-Kurs zu Hause</h1>
         <div class="bubble">Ein Geschenk für zwei: gemeinsam Kimchi machen, in der eigenen Küche, ganz ohne Kurs-Termin!</div>
@@ -190,12 +198,14 @@ async function sendMsg() {
     <!-- 3: Wünsche -->
     <section v-else-if="step === 3" class="step">
       <h2><span class="ep">EP 3</span><span class="sfx-tag">ドキドキ</span>Noch Extra-Wünsche?</h2>
-      <p class="muted">Etwas, das unbedingt rein soll, oder auf keinen Fall? Schreib es einfach auf (optional).</p>
+      <p class="muted">Was ihr antippt, wird direkt ins Rezept und in die Einkaufsliste übernommen (optional).</p>
       <div class="card">
-        <textarea v-model="wishes" rows="4" maxlength="500" placeholder="z. B. mehr Knoblauch, keine Frühlingszwiebeln, dazu Reis und Tofu …"></textarea>
         <div class="chiprow">
-          <button v-for="c in wishChips" :key="c" class="chip" type="button" @click="addChip(c)">+ {{ c }}</button>
+          <button v-for="(c, k) in wishChips" :key="k" class="chip" :class="{ on: extras.includes(k) }" :aria-pressed="extras.includes(k)" type="button" @click="toggleWish(k)">{{ extras.includes(k) ? '✔' : '+' }} {{ c.label }}</button>
         </div>
+        <ul v-if="extras.length"><li v-for="k in extras" :key="k"><b>{{ wishChips[k].label }}:</b> {{ wishChips[k].effect }}</li></ul>
+        <p class="muted small">Noch etwas anderes? Das ändert das Rezept nicht, kommt aber in deine Nachricht an mich.</p>
+        <textarea v-model="wishes" rows="3" maxlength="500" placeholder="z. B. dazu Reis und Tofu …"></textarea>
       </div>
       <div class="nav"><button class="ghost" @click="go(2)">← Zurück</button><button @click="go(4)">Weiter →</button></div>
     </section>
@@ -207,7 +217,7 @@ async function sendMsg() {
       <div class="card">
         <h3>Zutaten · {{ recipe.name }}</h3>
         <ul class="ing">
-          <li v-for="(t, i) in ingList" :key="recipeId + heat + i" :class="{ done: checked.ing[i] }">
+          <li v-for="(t, i) in ingList" :key="recipeId + heat + extras + i" :class="{ done: checked.ing[i] }">
             <input :id="'i' + i" type="checkbox" v-model="checked.ing[i]"><label :for="'i' + i">{{ t }}</label>
           </li>
         </ul>
@@ -238,7 +248,7 @@ async function sendMsg() {
     <section v-else-if="step === 6" class="step">
       <h2><span class="ep">EP 6</span><span class="sfx-tag">ぐつぐつ</span>Tag 1 – Ansetzen · {{ recipe.name }}</h2>
       <ol class="steps">
-        <li v-for="(s, i) in recipe.steps" :key="recipeId + i">
+        <li v-for="(s, i) in custom.steps" :key="recipeId + i">
           <span v-html="s.html"></span>
           <div v-if="s.tip" class="tip">{{ s.tip }}</div>
         </li>
@@ -256,7 +266,7 @@ async function sendMsg() {
       </div>
       <div class="card">
         <h3>Wann in den Kühlschrank?</h3>
-        <p v-html="recipe.ferm.fridge"></p>
+        <p v-html="custom.fridge"></p>
       </div>
       <div class="warn" v-html="recipe.ferm.warn"></div>
       <div class="nav"><button class="ghost" @click="go(6)">← Zurück</button><button @click="go(8)">Weiter →</button></div>
@@ -280,7 +290,7 @@ async function sendMsg() {
         <ul>
           <li>{{ recipe.emoji }} <b>{{ recipe.name }}</b> ({{ recipe.korean }})</li>
           <li>{{ HEATS[heat].label }}, {{ recipe.spoons[heat] }} EL Gochugaru</li>
-          <li>💬 {{ wishes.trim() || 'Keine Extra-Wünsche' }}</li>
+          <li>💬 {{ wishText || 'Keine Extra-Wünsche' }}</li>
         </ul>
         <div class="row">
           <button :disabled="!canDownload" @click="sendMsg">💌 Auswahl an mich schicken</button>
@@ -299,7 +309,9 @@ async function sendMsg() {
       </div>
 
       <div class="card" style="text-align:center">
-        <Mascot mood="star" :size="110" />
+        <div class="crew">
+          <Mascot v-for="f in ['chili', 'glas', 'mandu', 'onggi']" :key="f" :figure="f" mood="star" :size="90" />
+        </div>
         <h3>Viel Spaß! <span class="sfx-inline">キラキラ</span></h3>
         <p>Danach gibt es Kimchi-Reis, Kimchi-Jjigae oder einfach pur zum Reis.</p>
       </div>

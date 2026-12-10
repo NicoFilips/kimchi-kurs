@@ -152,6 +152,8 @@ ul.shop li::before { content:"🛒"; position:absolute; left:0; font-size:.95rem
 @keyframes twinkle { 0%,100% { opacity:.2; rotate:0deg; } 50% { opacity:1; rotate:20deg; } }
 
 .mascot { filter:drop-shadow(4px 4px 0 rgba(42,27,61,.25)); overflow:visible; }
+.chip.on { background:var(--pink-l); color:var(--ink); }
+.crew { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 .mascot-wrap { position:relative; display:inline-block; animation:bob 2.4s ease-in-out infinite; }
 .sfx { position:absolute; font-weight:800; font-size:.95rem; background:#fff; color:var(--red); border:2px solid var(--ink); border-radius:10px; padding:1px 9px; box-shadow:2px 2px 0 var(--ink); white-space:nowrap; }
 .sfx.s1 { right:-78px; top:6px; transform:rotate(8deg); }
