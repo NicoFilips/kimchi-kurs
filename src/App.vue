@@ -289,7 +289,7 @@ async function sendMsg() {
         <ul class="shop"><li v-for="(t, i) in gearList" :key="'z' + i">{{ t }}</li></ul>
       </div>
 
-      <div class="nav"><button class="ghost" @click="go(3)">← Zurück</button><button @click="go(5)">Weiter zu den 3 Tagen →</button></div>
+      <div class="nav"><button class="ghost" @click="go(3)">← Zurück</button><button @click="go(5)">Weiter zur Planung →</button></div>
     </section>
     <!-- 5: Material -->
     <section v-else-if="step === 5" class="step">
