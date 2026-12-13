@@ -1,6 +1,8 @@
 <script setup>
 // Kawaii-Maskottchen. figure: glas | chili | mandu | onggi. mood: round | happy | star
 defineProps({ figure: { type: String, default: 'glas' }, mood: { type: String, default: 'round' }, size: { type: Number, default: 150 } })
+// Sitz der Weihnachtsmütze je Figur
+const hat = { chili: 'translate(70 46) rotate(-20)', glas: 'translate(66 30) rotate(-14)', mandu: 'translate(62 56) rotate(-20)', onggi: 'translate(62 36) rotate(-16)' }
 </script>
 
 <template>
@@ -51,6 +53,12 @@ defineProps({ figure: { type: String, default: 'glas' }, mood: { type: String, d
     <ellipse cx="46" cy="140" rx="15" ry="8" fill="#ff9cc6" opacity=".85"/>
     <ellipse cx="154" cy="140" rx="15" ry="8" fill="#ff9cc6" opacity=".85"/>
     <path d="M90 138 Q95 148 100 140 Q105 148 110 138" stroke="#2a1b3d" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Weihnachtsmütze -->
+    <g :transform="hat[figure]" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round">
+      <path d="M-30 0 C-24 -30 -4 -46 14 -42 C30 -38 40 -24 46 -8 L32 -10 L30 0Z" fill="#d7263d"/>
+      <rect x="-36" y="-7" width="72" height="17" rx="8.5" fill="#fff"/>
+      <circle cx="46" cy="-6" r="10" fill="#fff"/>
+    </g>
     <!-- Glitzer -->
     <path d="M176 36 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#ffd93d" stroke="#2a1b3d" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M22 70 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#fff" stroke="#2a1b3d" stroke-width="2.5" stroke-linejoin="round"/>

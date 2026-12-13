@@ -40,7 +40,6 @@ h3 { margin-top:0; }
 
 /* Karten */
 .card { position:relative; background:var(--paper); border:var(--out); border-radius:18px; padding:20px; margin:18px 0; box-shadow:var(--shadow); overflow:hidden; }
-.card::after { content:""; position:absolute; right:-20px; top:-20px; width:90px; height:90px; background:radial-gradient(circle, var(--pink-l) 2px, transparent 2.5px) 0 0/9px 9px; opacity:.9; pointer-events:none; }
 
 /* Hero */
 .hero { text-align:center; padding:30px 8px 10px; }
@@ -200,3 +199,36 @@ a.tab.heat.on { background:var(--pink-l); }
 .small-bar { height:14px; box-shadow:2px 2px 0 var(--ink); margin-bottom:10px; }
 .rpage .row { display:flex; gap:12px; flex-wrap:wrap; }
 a.linkbtn { color:var(--red); font-weight:800; }
+
+/* ===== Weihnachten x Japan/Korea ===== */
+:root { --red:#d7263d; --pine:#1f6f50; }
+/* Seigaiha-Wellen auf Winterverlauf */
+body { background:
+  radial-gradient(circle at 50% 100%, transparent 9px, rgba(31,111,80,.13) 10px 11px, transparent 12px 15px, rgba(31,111,80,.13) 16px 17px, transparent 18px) 0 0/36px 18px,
+  linear-gradient(170deg, #e3f0ff 0%, #fff6ec 50%, #ffe3e6 100%) fixed; }
+main { padding-top:6px; }
+
+.garland { display:flex; justify-content:space-between; align-items:flex-start; border-top:3px solid var(--ink); margin:0 -6px 14px; min-height:40px; }
+.bulb { width:12px; height:17px; margin-top:5px; border:2px solid var(--ink); border-radius:50% 50% 50% 50% / 40% 40% 60% 60%; background:var(--c); box-shadow:0 0 10px 2px var(--c); position:relative; animation:glow 1.8s ease-in-out infinite; }
+.bulb::before { content:""; position:absolute; left:1px; top:-7px; width:6px; height:5px; background:var(--ink); }
+@keyframes glow { 50% { box-shadow:0 0 2px 0 var(--c); filter:brightness(.85); } }
+.lantern { width:24px; height:28px; margin-top:6px; display:grid; place-items:center; position:relative; border:2px solid var(--ink); font-size:.75rem; font-weight:800; transform-origin:50% -6px; animation:swing 3.2s ease-in-out infinite; }
+.lantern::before { content:""; position:absolute; top:-8px; width:2px; height:7px; background:var(--ink); }
+.lantern::after { content:""; position:absolute; bottom:-9px; width:6px; height:8px; background:var(--yellow); border:1px solid var(--ink); }
+.lantern.jp { border-radius:45%; background:repeating-linear-gradient(var(--red) 0 5px, #b81d32 5px 6px); color:#fff; }
+.lantern.kr { border-radius:5px; background:linear-gradient(var(--red) 0 50%, #2455a4 50% 100%); box-shadow:0 0 8px #ffd93d; }
+@keyframes swing { 0%,100% { rotate:-6deg; } 50% { rotate:6deg; } }
+
+.flake { position:absolute; top:-30px; color:#7fb2e5; font-weight:400; animation:fall linear infinite; }
+
+button { background:linear-gradient(180deg,#e8485d,var(--red)); }
+button:hover { background:linear-gradient(180deg,#f0596d,#e0324a); }
+button.ghost, button.ghost:hover, .choice, .choice:hover { background:var(--paper); }
+.choice.sel { background:#e2f5e9; }
+button.chip { background:#bfeadb; } button.chip:hover { background:#a8e0cc; }
+button.chip.on { background:var(--pink-l); }
+.progress i { background:repeating-linear-gradient(135deg, var(--red) 0 10px, #fff 10px 20px); }
+.ticket::before { border-color:var(--pine); }
+h2 .ep { background:var(--pine); color:#fff; }
+
+.xmas { text-align:center; margin-top:34px; font-weight:800; color:var(--pine); }

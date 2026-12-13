@@ -48,7 +48,7 @@ const link = (id, heat) => `#/rezept/${id}?schaerfe=${heat}${props.extras.length
       <a v-for="(h, hid) in HEATS" :key="hid" class="tab heat" :class="{ on: hid === heat }" :href="link(id, hid)">{{ h.label }}</a>
     </nav>
 
-    <p v-if="extras.length"><b>Mit euren Wünschen:</b> {{ extras.map((k) => wishChips[k].label).join(', ') }}</p>
+    <p v-if="extras.length"><b>Mit unseren Wünschen:</b> {{ extras.map((k) => wishChips[k].label).join(', ') }}</p>
 
     <div class="card">
       <div class="count"><b>{{ done }} / {{ total }}</b> besorgt <span v-if="done === total">🎉 Alles da!</span></div>

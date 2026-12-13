@@ -49,7 +49,12 @@ const wishText = computed(() => [...extras.value.map((k) => wishChips[k].label),
 const gearList = computed(() => [recipe.value.glass, ...(recipe.value.extraGear || []), ...gearBase])
 
 // Sakura-Blüten (deterministisch, damit die Verteilung stabil bleibt)
-const petals = Array.from({ length: 14 }, (_, i) => ({
+// Lichterkette: an diesen Stellen hängt statt einer Birne eine Laterne (jp = Chōchin, kr = Cheongsachorong)
+const lights = ['#d7263d', 'jp', '#ffd93d', '#2f9e6e', 'kr', '#3a86ff', 'jp', '#ff5c9e', '#ffd93d', 'kr', '#2f9e6e']
+const flakes = Array.from({ length: 16 }, (_, i) => ({
+  left: (i * 53 + 11) % 100, delay: -((i * 2.3) % 13), dur: 12 + (i % 4) * 3, size: 12 + (i % 3) * 6,
+}))
+const petals = Array.from({ length: 7 }, (_, i) => ({
   left: (i * 37 + 5) % 100, delay: -((i * 1.7) % 11), dur: 10 + (i % 5) * 2, size: 10 + (i % 4) * 5,
 }))
 
@@ -167,8 +172,16 @@ async function sendMsg() {
   <div class="sakura" aria-hidden="true">
     <i v-for="n in 9" :key="'sp' + n" class="sparkle" :style="{ left: (n * 41 + 7) % 96 + '%', top: (n * 29 + 11) % 88 + '%', animationDelay: -(n * 0.7) + 's', transform: `scale(${0.6 + (n % 4) * 0.25})` }"></i>
     <span v-for="(p, i) in petals" :key="i" :style="{ left: p.left + '%', width: p.size + 'px', height: p.size + 'px', animationDuration: p.dur + 's', animationDelay: p.delay + 's' }"></span>
+    <b v-for="(f, i) in flakes" :key="'f' + i" class="flake" :style="{ left: f.left + '%', fontSize: f.size + 'px', animationDuration: f.dur + 's', animationDelay: f.delay + 's' }">❄&#xFE0E;</b>
   </div>
   <main>
+    <div class="garland" aria-hidden="true">
+      <template v-for="(l, i) in lights" :key="i">
+        <span v-if="l === 'jp'" class="lantern jp">祭</span>
+        <span v-else-if="l === 'kr'" class="lantern kr"></span>
+        <span v-else class="bulb" :style="{ '--c': l, animationDelay: -(i * 0.4) + 's' }"></span>
+      </template>
+    </div>
     <div v-if="!inIntro && !route.id" class="progress"><i :style="{ width: (step / LAST) * 100 + '%' }"></i></div>
 
     <!-- Einstiegs-Nachrichten -->
@@ -201,7 +214,7 @@ async function sendMsg() {
         <small>Gutschein</small>
         <h2 style="margin-top:.3em">1× Kimchi-Kurs für 2 Personen</h2>
         <p>Dieser Gutschein gilt für einen gemeinsamen Kimchi-Kurs in der eigenen Küche. Mit viel Liebe, Umami und ganz viel <b lang="ko">대박</b>!</p>
-        <p class="muted">Einzulösen: wann immer ihr beide Zeit habt. Dauer: je nach Rezept 1 bis 3 Stunden Arbeit, dann etwas Geduld.</p>
+        <p class="muted">Einzulösen: wann immer wir beide Zeit haben. Dauer: je nach Rezept 1 bis 3 Stunden Arbeit, dann etwas Geduld.</p>
         <p>Es wäre cool, wenn du mich nicht wieder wie letztes Mal verprügelst, während wir auf die Fermentation warten.</p>
       </div>
       <div style="text-align:center"><button @click="go(1)">✨ Gutschein einlösen →</button></div>
@@ -240,7 +253,7 @@ async function sendMsg() {
     <!-- 3: Wünsche -->
     <section v-else-if="step === 3" class="step">
       <h2><span class="ep">EP 3</span><span class="sfx-tag">ドキドキ</span>Noch Extra-Wünsche?</h2>
-      <p class="muted">Was ihr antippt, wird direkt ins Rezept und in die Einkaufsliste übernommen (optional).</p>
+      <p class="muted">Was wir antippen, wird direkt ins Rezept und in die Einkaufsliste übernommen (optional).</p>
       <div class="card">
         <div class="chiprow">
           <button v-for="(c, k) in wishChips" :key="k" class="chip" :class="{ on: extras.includes(k) }" :aria-pressed="extras.includes(k)" type="button" @click="toggleWish(k)">{{ extras.includes(k) ? '✔' : '+' }} {{ c.label }}</button>
@@ -252,72 +265,10 @@ async function sendMsg() {
       <div class="nav"><button class="ghost" @click="go(2)">← Zurück</button><button @click="go(4)">Weiter →</button></div>
     </section>
 
-    <!-- 4: Material -->
+    <!-- 4: Kalender & Gutschein -->
     <section v-else-if="step === 4" class="step">
-      <h2><span class="ep">EP 4</span><span class="sfx-tag">ルンルン</span>Das liegt bereit</h2>
-      <p class="muted">{{ recipe.batch }} Hake ab, was ihr schon auf dem Tisch habt.</p>
-      <div class="card">
-        <h3>Zutaten · {{ recipe.name }}</h3>
-        <ul class="ing">
-          <li v-for="(t, i) in ingList" :key="recipeId + heat + extras + i" :class="{ done: checked.ing[i] }">
-            <input :id="'i' + i" type="checkbox" v-model="checked.ing[i]"><label :for="'i' + i">{{ t }}</label>
-          </li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>Zubehör</h3>
-        <ul class="ing">
-          <li v-for="(t, i) in gearList" :key="recipeId + i" :class="{ done: checked.gear[i] }">
-            <input :id="'g' + i" type="checkbox" v-model="checked.gear[i]"><label :for="'g' + i">{{ t }}</label>
-          </li>
-        </ul>
-      </div>
-      <div class="nav"><button class="ghost" @click="go(3)">← Zurück</button><button @click="go(5)">Weiter →</button></div>
-    </section>
-
-    <!-- 5: Zeitplan -->
-    <section v-else-if="step === 5" class="step">
-      <h2><span class="ep">EP 5</span><span class="sfx-tag">コトコト</span>So läuft der Kurs ab</h2>
-      <p>Kimchi braucht nicht nur einen Nachmittag. Danach arbeitet es noch von allein ein paar Tage in eurer Küche.</p>
-      <div class="timeline">
-        <div v-for="t in recipe.timeline" :key="t[0]"><span class="tag">{{ t[0] }}</span><b>{{ t[1] }}</b> {{ t[2] }}</div>
-      </div>
-      <div class="warn"><b>Wichtig:</b> Plant Tag 1 so, dass ihr in den folgenden Tagen zu Hause seid oder zumindest kurz nachsehen könnt.</div>
-      <div class="nav"><button class="ghost" @click="go(4)">← Zurück</button><button @click="go(6)">Los geht's →</button></div>
-    </section>
-
-    <!-- 6: Tag 1 -->
-    <section v-else-if="step === 6" class="step">
-      <h2><span class="ep">EP 6</span><span class="sfx-tag">ぐつぐつ</span>Tag 1 – Ansetzen · {{ recipe.name }}</h2>
-      <ol class="steps">
-        <li v-for="(s, i) in custom.steps" :key="recipeId + i">
-          <span v-html="s.html"></span>
-          <div v-if="s.tip" class="tip">{{ s.tip }}</div>
-        </li>
-      </ol>
-      <div class="tip">Fotos machen lohnt sich: am ersten und am letzten Tag sieht es ganz unterschiedlich aus.</div>
-      <div class="nav"><button class="ghost" @click="go(5)">← Zurück</button><button @click="go(7)">Weiter →</button></div>
-    </section>
-
-    <!-- 7: Gären -->
-    <section v-else-if="step === 7" class="step">
-      <h2><span class="ep">EP 7</span><span class="sfx-tag">ぷくぷく</span>{{ recipe.ferm.title }}</h2>
-      <div class="card">
-        <h3>Täglich (2 Minuten)</h3>
-        <ul><li v-for="(d, i) in recipe.ferm.daily" :key="i" v-html="d"></li></ul>
-      </div>
-      <div class="card">
-        <h3>Wann in den Kühlschrank?</h3>
-        <p v-html="custom.fridge"></p>
-      </div>
-      <div class="warn" v-html="recipe.ferm.warn"></div>
-      <div class="nav"><button class="ghost" @click="go(6)">← Zurück</button><button @click="go(8)">Weiter →</button></div>
-    </section>
-
-    <!-- 8: Kalender & Abschluss -->
-    <section v-else class="step">
-      <h2><span class="ep">FINALE</span>Wann legt ihr los?</h2>
-      <p>Wählt den Tag, an dem ihr ansetzt. Daraus entstehen drei Kalendereinträge, die ihr beliebig anpassen könnt.</p>
+      <h2><span class="ep">FINALE</span>Wann legen wir los?</h2>
+      <p>Wähle den Tag, an dem wir ansetzen. Daraus entstehen drei Kalendereinträge, die du beliebig anpassen kannst.</p>
       <div class="card">
         <label v-for="p in plan" :key="p.key" class="field">
           <span>{{ p.label }}</span>
@@ -325,6 +276,12 @@ async function sendMsg() {
         </label>
         <button :disabled="!canDownload" @click="download">📅 Kalender-Datei herunterladen (.ics)</button>
         <p class="muted small">Beim Öffnen auf dem Handy fragt der Kalender, ob er die Termine hinzufügen soll. Jeder Termin erinnert 30 Minuten vorher.</p>
+      </div>
+
+      <div class="card">
+        <h3>🎟️ Gutschein speichern</h3>
+        <button @click="saveVoucher">⬇️ Gutschein herunterladen</button>
+        <p class="muted small">Lade die Datei auf der ersten Seite wieder hoch, dann bist du direkt beim Kurs. Die Anleitung brauchst du erst am Kochtag.</p>
       </div>
 
       <div class="card summary">
@@ -339,12 +296,6 @@ async function sendMsg() {
           <button class="ghost" @click="copyMsg">{{ copied ? '✔ Kopiert' : '📋 Text kopieren' }}</button>
         </div>
         <p class="muted small">Die Nachricht enthält auch die Einkaufsliste, damit ich weiß, was ich besorgen muss. Das Teilen-Menü öffnet sich auf dem Handy, sonst WhatsApp.</p>
-      </div>
-
-      <div class="card">
-        <h3>🎟️ Gutschein speichern</h3>
-        <button @click="saveVoucher">⬇️ Gutschein herunterladen</button>
-        <p class="muted small">Lade die Datei auf der ersten Seite wieder hoch, dann bist du direkt beim Kursablauf.</p>
       </div>
 
       <div class="card">
@@ -363,7 +314,72 @@ async function sendMsg() {
         <h3>Viel Spaß! <span class="sfx-inline">キラキラ</span></h3>
         <p>Danach gibt es Kimchi-Reis, Kimchi-Jjigae oder einfach pur zum Reis.</p>
       </div>
-      <div class="nav"><button class="ghost" @click="go(7)">← Zurück</button></div>
+      <div class="nav"><button class="ghost" @click="go(3)">← Zurück</button><button class="ghost" @click="go(5)">Zur Anleitung (für den Kochtag) →</button></div>
     </section>
+    <!-- 5: Material -->
+    <section v-else-if="step === 5" class="step">
+      <h2><span class="ep">EP 4</span><span class="sfx-tag">ルンルン</span>Das liegt bereit</h2>
+      <p class="muted">{{ recipe.batch }} Hake ab, was wir schon auf dem Tisch haben.</p>
+      <div class="card">
+        <h3>Zutaten · {{ recipe.name }}</h3>
+        <ul class="ing">
+          <li v-for="(t, i) in ingList" :key="recipeId + heat + extras + i" :class="{ done: checked.ing[i] }">
+            <input :id="'i' + i" type="checkbox" v-model="checked.ing[i]"><label :for="'i' + i">{{ t }}</label>
+          </li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Zubehör</h3>
+        <ul class="ing">
+          <li v-for="(t, i) in gearList" :key="recipeId + i" :class="{ done: checked.gear[i] }">
+            <input :id="'g' + i" type="checkbox" v-model="checked.gear[i]"><label :for="'g' + i">{{ t }}</label>
+          </li>
+        </ul>
+      </div>
+      <div class="nav"><button class="ghost" @click="go(4)">← Zurück</button><button @click="go(6)">Weiter →</button></div>
+    </section>
+
+    <!-- 6: Zeitplan -->
+    <section v-else-if="step === 6" class="step">
+      <h2><span class="ep">EP 5</span><span class="sfx-tag">コトコト</span>So läuft der Kurs ab</h2>
+      <p>Kimchi braucht nicht nur einen Nachmittag. Danach arbeitet es noch von allein ein paar Tage in unserer Küche.</p>
+      <div class="timeline">
+        <div v-for="t in recipe.timeline" :key="t[0]"><span class="tag">{{ t[0] }}</span><b>{{ t[1] }}</b> {{ t[2] }}</div>
+      </div>
+      <div class="warn"><b>Wichtig:</b> Planen wir Tag 1 so, dass wir in den folgenden Tagen zu Hause sind oder zumindest kurz nachsehen können.</div>
+      <div class="nav"><button class="ghost" @click="go(5)">← Zurück</button><button @click="go(7)">Los geht's →</button></div>
+    </section>
+
+    <!-- 7: Tag 1 -->
+    <section v-else-if="step === 7" class="step">
+      <h2><span class="ep">EP 6</span><span class="sfx-tag">ぐつぐつ</span>Tag 1 – Ansetzen · {{ recipe.name }}</h2>
+      <ol class="steps">
+        <li v-for="(s, i) in custom.steps" :key="recipeId + i">
+          <span v-html="s.html"></span>
+          <div v-if="s.tip" class="tip">{{ s.tip }}</div>
+        </li>
+      </ol>
+      <div class="tip">Fotos machen lohnt sich: am ersten und am letzten Tag sieht es ganz unterschiedlich aus.</div>
+      <div class="nav"><button class="ghost" @click="go(6)">← Zurück</button><button @click="go(8)">Weiter →</button></div>
+    </section>
+
+    <!-- 8: Gären -->
+    <section v-else class="step">
+      <h2><span class="ep">EP 7</span><span class="sfx-tag">ぷくぷく</span>{{ recipe.ferm.title }}</h2>
+      <div class="card">
+        <h3>Täglich (2 Minuten)</h3>
+        <ul><li v-for="(d, i) in recipe.ferm.daily" :key="i" v-html="d"></li></ul>
+      </div>
+      <div class="card">
+        <h3>Wann in den Kühlschrank?</h3>
+        <p v-html="custom.fridge"></p>
+      </div>
+      <div class="warn" v-html="recipe.ferm.warn"></div>
+      <div class="nav"><button class="ghost" @click="go(7)">← Zurück</button><button @click="go(4)">Zum Gutschein →</button></div>
+    </section>
+
+    <footer class="xmas">
+      <span lang="ja">メリークリスマス</span> 🎄 <span lang="ko">메리 크리스마스</span>
+    </footer>
   </main>
 </template>

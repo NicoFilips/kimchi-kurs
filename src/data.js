@@ -66,7 +66,7 @@ export const recipes = {
     ferm: {
       title: 'Tag 2 bis 4 – Gären und prüfen',
       daily: dailyCheck,
-      fridge: 'Meist nach <b>2–3 Tagen</b>, bei Wärme (&gt; 22 °C) schon früher. Sobald es euch säuerlich genug schmeckt und Bläschen aufsteigen, kommt es in den Kühlschrank. Dort reift es langsam weiter.',
+      fridge: 'Meist nach <b>2–3 Tagen</b>, bei Wärme (&gt; 22 °C) schon früher. Sobald es uns säuerlich genug schmeckt und Bläschen aufsteigen, kommt es in den Kühlschrank. Dort reift es langsam weiter.',
       warn: mold,
     },
     events: [
@@ -109,7 +109,7 @@ export const recipes = {
     ],
     steps: (w) => [
       { html: '<b>Rettich vorbereiten.</b> Den Rettich schälen und in ca. 2 cm große Würfel schneiden.' },
-      { html: '<b>Salzen.</b> Würfel mit 1 EL Salz und 1 EL Zucker mischen und <b>30 Minuten stehen lassen</b>, dabei einmal umrühren.', tip: 'Der Rettich gibt Saft ab. Nicht wegschütten, den braucht ihr gleich noch!' },
+      { html: '<b>Salzen.</b> Würfel mit 1 EL Salz und 1 EL Zucker mischen und <b>30 Minuten stehen lassen</b>, dabei einmal umrühren.', tip: 'Der Rettich gibt Saft ab. Nicht wegschütten, den brauchen wir gleich noch!' },
       { html: '<b>Klebreis-Brei kochen</b> (in der Wartezeit). 1 EL Klebreismehl mit 120 ml Wasser unter Rühren aufkochen, bis es dickflüssig wird (ca. 2 Min.). Dann abkühlen lassen.' },
       { html: `<b>Paste anrühren.</b> Knoblauch und Ingwer fein reiben. Mit dem abgekühlten Brei, Gochugaru, Sojasauce, Miso, 1 EL Zucker und Kombu-Pulver zu einer Paste verrühren.${w.suess ? ' Die Birne (oder den Apfel) fein reiben und mit unterrühren.' : ''}` },
       { html: `<b>Mischen.</b> Rettich abgießen und den Saft auffangen. <b>Handschuhe an!</b> ${['Rettich', 'Paste', !w.ohneZwiebel && 'Frühlingszwiebeln', w.gemuese && 'Karotte'].filter(Boolean).join(', ')} gründlich vermengen, bis alle Würfel rot sind.` },
@@ -194,9 +194,9 @@ export function customize(id, heat, extras) {
   const r = recipes[id]
   const w = Object.fromEntries(extras.map((k) => [k, true]))
   const taste = w.sauer
-    ? ' <b>Euer Wunsch „säuerlich“:</b> Lasst es einen Tag länger bei Zimmertemperatur stehen und probiert täglich.'
+    ? ' <b>Unser Wunsch „säuerlich“:</b> Lassen wir es einen Tag länger bei Zimmertemperatur stehen und probieren täglich.'
     : w.suess
-      ? ' <b>Euer Wunsch „süßlich“:</b> Stellt es kühl, sobald es leicht prickelt. Je länger es gärt, desto mehr Süße wird zu Säure.'
+      ? ' <b>Unser Wunsch „süßlich“:</b> Stellen wir es kühl, sobald es leicht prickelt. Je länger es gärt, desto mehr Süße wird zu Säure.'
       : ''
   return {
     ingredients: r.ingredients(r.spoons[heat], w),
