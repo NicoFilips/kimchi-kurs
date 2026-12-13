@@ -1,12 +1,12 @@
 <script setup>
-import { ref, computed, reactive, watch, nextTick } from 'vue'
+import { ref, computed, reactive, watch } from 'vue'
 import { HEATS, recipes, gearBase, wishChips, customize } from './data.js'
 import Mascot from './Mascot.vue'
 import RecipePage from './RecipePage.vue'
 import { intro } from './intro.js'
 import { addDays, toIsoDate, downloadIcs } from './ics.js'
 
-const LAST = 8
+const LAST = 10
 const STORE = 'kimchi-kurs-auswahl'
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {} } catch { return {} } })()
 
@@ -105,7 +105,7 @@ const download = () => downloadIcs(plan.value, `${recipeId.value}-kurs.ics`)
 
 // Gutschein als Datei speichern und auf der ersten Seite wieder laden
 function saveVoucher() {
-  const data = { app: 'kimchi-kurs', recipeId: recipeId.value, heat: heat.value, extras: extras.value, wishes: wishes.value, plan: plan.value.map(({ date, time }) => ({ date, time })) }
+  const data = { app: 'kimchi-kurs', recipeId: recipeId.value, heat: heat.value, extras: extras.value, wishes: wishes.value }
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
   a.download = 'kimchi-gutschein.json'
@@ -126,25 +126,17 @@ async function loadVoucher(e) {
   recipeChosen.value = heatChosen.value = true
   extras.value = Array.isArray(d.extras) ? d.extras.filter((k) => Object.hasOwn(wishChips, k)) : []
   wishes.value = typeof d.wishes === 'string' ? d.wishes : ''
-  // Zweimal setzen: das Mitziehen ab Tag 1 würde eigene Termine sonst überschreiben
-  const setPlan = () => plan.value.forEach((p, i) => {
-    if (d.plan?.[i]?.date) p.date = d.plan[i].date
-    if (d.plan?.[i]?.time) p.time = d.plan[i].time
-  })
-  await nextTick(); setPlan(); await nextTick(); setPlan()
   introStep.value = intro.length
   go(5)
 }
 
 // Auswahl an mich schicken
-const fmt = (d) => new Date(`${d}T12:00`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })
 const message = computed(() => {
   const lines = [
     '🥬 Kimchi-Kurs: meine Auswahl',
     `Rezept: ${recipe.value.name} (${recipe.value.korean})`,
     `Schärfe: ${HEATS[heat.value].label}`,
     `Wünsche: ${wishText.value || 'keine'}`,
-    `Termine: Ansetzen ${fmt(plan.value[0].date)}, prüfen ${fmt(plan.value[1].date)}, Kühlschrank ${fmt(plan.value[2].date)}`,
     '',
     `🔗 Abhakbare Einkaufsliste: ${pageBase}${shopLink.value}`,
     '',
@@ -265,23 +257,13 @@ async function sendMsg() {
       <div class="nav"><button class="ghost" @click="go(2)">← Zurück</button><button @click="go(4)">Weiter →</button></div>
     </section>
 
-    <!-- 4: Kalender & Gutschein -->
+    <!-- 4: Rezept & Gutschein -->
     <section v-else-if="step === 4" class="step">
-      <h2><span class="ep">FINALE</span>Wann legen wir los?</h2>
-      <p>Wähle den Tag, an dem wir ansetzen. Daraus entstehen drei Kalendereinträge, die du beliebig anpassen kannst.</p>
+      <h2><span class="ep">GESCHAFFT</span>Unser Rezept steht!</h2>
       <div class="card">
-        <label v-for="p in plan" :key="p.key" class="field">
-          <span>{{ p.label }}</span>
-          <input type="date" v-model="p.date"> <input type="time" v-model="p.time">
-        </label>
-        <button :disabled="!canDownload" @click="download">📅 Kalender-Datei herunterladen (.ics)</button>
-        <p class="muted small">Beim Öffnen auf dem Handy fragt der Kalender, ob er die Termine hinzufügen soll. Jeder Termin erinnert 30 Minuten vorher.</p>
-      </div>
-
-      <div class="card">
-        <h3>🎟️ Gutschein speichern</h3>
-        <button @click="saveVoucher">⬇️ Gutschein herunterladen</button>
-        <p class="muted small">Lade die Datei auf der ersten Seite wieder hoch, dann bist du direkt beim Kurs. Die Anleitung brauchst du erst am Kochtag.</p>
+        <h3>🎟️ Rezept speichern</h3>
+        <button @click="saveVoucher">⬇️ Rezept herunterladen</button>
+        <p class="muted small">Lade die Datei auf der ersten Seite wieder hoch, dann kommt wieder die Anleitung für die 3 Tage.</p>
       </div>
 
       <div class="card summary">
@@ -307,14 +289,7 @@ async function sendMsg() {
         <ul class="shop"><li v-for="(t, i) in gearList" :key="'z' + i">{{ t }}</li></ul>
       </div>
 
-      <div class="card" style="text-align:center">
-        <div class="crew">
-          <Mascot v-for="f in ['chili', 'glas', 'mandu', 'onggi']" :key="f" :figure="f" mood="star" :size="90" />
-        </div>
-        <h3>Viel Spaß! <span class="sfx-inline">キラキラ</span></h3>
-        <p>Danach gibt es Kimchi-Reis, Kimchi-Jjigae oder einfach pur zum Reis.</p>
-      </div>
-      <div class="nav"><button class="ghost" @click="go(3)">← Zurück</button><button class="ghost" @click="go(5)">Zur Anleitung (für den Kochtag) →</button></div>
+      <div class="nav"><button class="ghost" @click="go(3)">← Zurück</button><button @click="go(5)">Weiter zu den 3 Tagen →</button></div>
     </section>
     <!-- 5: Material -->
     <section v-else-if="step === 5" class="step">
@@ -363,21 +338,49 @@ async function sendMsg() {
       <div class="nav"><button class="ghost" @click="go(6)">← Zurück</button><button @click="go(8)">Weiter →</button></div>
     </section>
 
-    <!-- 8: Gären -->
-    <section v-else class="step">
+    <!-- 8: Gärung prüfen -->
+    <section v-else-if="step === 8" class="step">
       <h2><span class="ep">EP 7</span><span class="sfx-tag">ぷくぷく</span>{{ recipe.ferm.title }}</h2>
       <div class="card">
         <h3>Täglich (2 Minuten)</h3>
         <ul><li v-for="(d, i) in recipe.ferm.daily" :key="i" v-html="d"></li></ul>
       </div>
-      <div class="card">
-        <h3>Wann in den Kühlschrank?</h3>
-        <p v-html="custom.fridge"></p>
-      </div>
       <div class="warn" v-html="recipe.ferm.warn"></div>
-      <div class="nav"><button class="ghost" @click="go(7)">← Zurück</button><button @click="go(4)">Zum Gutschein →</button></div>
+      <div class="nav"><button class="ghost" @click="go(7)">← Zurück</button><button @click="go(9)">Weiter →</button></div>
     </section>
 
+    <!-- 9: Kühlschrank -->
+    <section v-else-if="step === 9" class="step">
+      <h2><span class="ep">EP 8</span><span class="sfx-tag">ひんやり</span>Ab in den Kühlschrank</h2>
+      <div class="card">
+        <h3>Wann ist es so weit?</h3>
+        <p v-html="custom.fridge"></p>
+      </div>
+      <div class="nav"><button class="ghost" @click="go(8)">← Zurück</button><button @click="go(10)">Weiter →</button></div>
+    </section>
+
+    <!-- 10: Kalender -->
+    <section v-else class="step">
+      <h2><span class="ep">FINALE</span>Wann legen wir los?</h2>
+      <p>Wähle den Tag, an dem wir ansetzen. Daraus entstehen drei Kalendereinträge, die du beliebig anpassen kannst.</p>
+      <div class="card">
+        <label v-for="p in plan" :key="p.key" class="field">
+          <span>{{ p.label }}</span>
+          <input type="date" v-model="p.date"> <input type="time" v-model="p.time">
+        </label>
+        <button :disabled="!canDownload" @click="download">📅 Kalender-Datei herunterladen (.ics)</button>
+        <p class="muted small">Beim Öffnen auf dem Handy fragt der Kalender, ob er die Termine hinzufügen soll. Jeder Termin erinnert 30 Minuten vorher.</p>
+      </div>
+
+      <div class="card" style="text-align:center">
+        <div class="crew">
+          <Mascot v-for="f in ['chili', 'glas', 'mandu', 'onggi']" :key="f" :figure="f" mood="star" :size="90" />
+        </div>
+        <h3>Viel Spaß! <span class="sfx-inline">キラキラ</span></h3>
+        <p>Danach gibt es Kimchi-Reis, Kimchi-Jjigae oder einfach pur zum Reis.</p>
+      </div>
+      <div class="nav"><button class="ghost" @click="go(9)">← Zurück</button><button class="ghost" @click="go(4)">Zum Rezept</button></div>
+    </section>
     <footer class="xmas">
       <span lang="ja">メリークリスマス</span> 🎄 <span lang="ko">메리 크리스마스</span>
     </footer>
