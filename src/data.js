@@ -1,7 +1,7 @@
 export const HEATS = {
-  mild: { label: '🌶️ Mild', text: 'Fruchtig und gut für den Einstieg.' },
-  mittel: { label: '🌶️🌶️ Mittel', text: 'Der klassische Kompromiss.' },
-  scharf: { label: '🌶️🌶️🌶️ Scharf', text: 'Es brennt, aber auf die gute Art.' },
+  mild: { label: '🌶️ Mild', text: 'Ganz entspannt. Wie bei Ramen, wenn man nur einen ganz kleinen Klecks Chili-Soße reinmacht.' },
+  mittel: { label: '🌶️🌶️ Mittel', text: 'Der klassische Kompromiss. Entspricht ungefähr 1,5 kleinen Tropfen Chili-Soße.' },
+  scharf: { label: '🌶️🌶️🌶️ Scharf', text: 'Wähle das hier, wenn du deine Zunge nicht mehr brauchst.' },
 }
 
 export const gearBase = [

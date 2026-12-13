@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, reactive, watch } from 'vue'
+import { ref, computed, reactive, watch, nextTick } from 'vue'
 import { HEATS, recipes, gearBase, wishChips, customize } from './data.js'
 import Mascot from './Mascot.vue'
 import RecipePage from './RecipePage.vue'
@@ -57,7 +57,11 @@ const petals = Array.from({ length: 14 }, (_, i) => ({
 const checked = reactive({ ing: {}, gear: {} })
 watch([recipeId, extras], () => { checked.ing = {}; checked.gear = {} })
 
+// Ausweich-Gimmick: Anzahl der Klicks auf den aktuellen Intro-Button
+const dodges = ref(0)
 function nextIntro() {
+  if (intro[introStep.value].dodge && dodges.value < 2) { dodges.value++; return }
+  dodges.value = 0
   introStep.value++
   window.scrollTo({ top: 0 })
 }
@@ -93,6 +97,39 @@ watch(() => plan.value[0]?.date, (d) => {
 
 const canDownload = computed(() => plan.value.every((p) => p.date && p.time))
 const download = () => downloadIcs(plan.value, `${recipeId.value}-kurs.ics`)
+
+// Gutschein als Datei speichern und auf der ersten Seite wieder laden
+function saveVoucher() {
+  const data = { app: 'kimchi-kurs', recipeId: recipeId.value, heat: heat.value, extras: extras.value, wishes: wishes.value, plan: plan.value.map(({ date, time }) => ({ date, time })) }
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
+  a.download = 'kimchi-gutschein.json'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+const loadError = ref(false)
+async function loadVoucher(e) {
+  const file = e.target.files[0]
+  e.target.value = '' // dieselbe Datei soll sich erneut wählen lassen
+  if (!file) return
+  let d
+  try { d = JSON.parse(await file.text()) } catch {}
+  loadError.value = !(d?.app === 'kimchi-kurs' && Object.hasOwn(recipes, d.recipeId) && Object.hasOwn(HEATS, d.heat))
+  if (loadError.value) return
+  recipeId.value = d.recipeId
+  heat.value = d.heat
+  recipeChosen.value = heatChosen.value = true
+  extras.value = Array.isArray(d.extras) ? d.extras.filter((k) => Object.hasOwn(wishChips, k)) : []
+  wishes.value = typeof d.wishes === 'string' ? d.wishes : ''
+  // Zweimal setzen: das Mitziehen ab Tag 1 würde eigene Termine sonst überschreiben
+  const setPlan = () => plan.value.forEach((p, i) => {
+    if (d.plan?.[i]?.date) p.date = d.plan[i].date
+    if (d.plan?.[i]?.time) p.time = d.plan[i].time
+  })
+  await nextTick(); setPlan(); await nextTick(); setPlan()
+  introStep.value = intro.length
+  go(5)
+}
 
 // Auswahl an mich schicken
 const fmt = (d) => new Date(`${d}T12:00`).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })
@@ -144,13 +181,17 @@ async function sendMsg() {
       </div>
       <div class="card msg">{{ intro[introStep].text }}</div>
       <div v-if="intro.length > 1" class="dots"><i v-for="(_, i) in intro" :key="i" :class="{ on: i === introStep }"></i></div>
-      <div style="text-align:center"><button @click="nextIntro">{{ intro[introStep].button }}</button></div>
+      <div class="dodge" :class="'d' + dodges"><button @click="nextIntro">{{ intro[introStep].button }}</button></div>
+      <div v-if="introStep === 0" class="load">
+        <label>📂 Gespeicherten Gutschein laden<input type="file" accept=".json,application/json" @change="loadVoucher"></label>
+        <p v-if="loadError" role="alert">Das ist keine Gutschein-Datei. Nimm die „kimchi-gutschein.json“ aus deinen Downloads.</p>
+      </div>
     </section>
 
     <!-- 0: Gutschein -->
     <section v-else-if="step === 0" class="step">
       <div class="hero">
-        <div class="mascot-wrap"><Mascot figure="glas" mood="happy" :size="170" /><span class="sfx s1">頑張って!</span><span class="sfx s2">화이팅!</span></div>
+        <div class="mascot-wrap"><Mascot figure="mandu" mood="happy" :size="170" /><span class="sfx s1">頑張って!</span><span class="sfx s2">화이팅!</span></div>
         <div class="kana">キムチ · 김치 · アカデミー</div>
         <h1>Dein Kimchi-Kurs zu Hause</h1>
         <div class="bubble">Ein Geschenk für zwei: gemeinsam Kimchi machen, in der eigenen Küche, ganz ohne Kurs-Termin!</div>
@@ -159,8 +200,9 @@ async function sendMsg() {
         <span class="hanko">福</span>
         <small>Gutschein</small>
         <h2 style="margin-top:.3em">1× Kimchi-Kurs für 2 Personen</h2>
-        <p>Alle Zutaten und alles Zubehör werden besorgt und vorbereitet. Du musst nur noch zusammen mit mir loslegen.</p>
+        <p>Dieser Gutschein gilt für einen gemeinsamen Kimchi-Kurs in der eigenen Küche. Mit viel Liebe, Umami und ganz viel <b lang="ko">대박</b>!</p>
         <p class="muted">Einzulösen: wann immer ihr beide Zeit habt. Dauer: je nach Rezept 1 bis 3 Stunden Arbeit, dann etwas Geduld.</p>
+        <p>Es wäre cool, wenn du mich nicht wieder wie letztes Mal verprügelst, während wir auf die Fermentation warten.</p>
       </div>
       <div style="text-align:center"><button @click="go(1)">✨ Gutschein einlösen →</button></div>
     </section>
@@ -186,7 +228,7 @@ async function sendMsg() {
     <!-- 2: Schärfe -->
     <section v-else-if="step === 2" class="step">
       <h2><span class="ep">EP 2</span><span class="sfx-tag">ヒリヒリ</span>Wie scharf soll es sein?</h2>
-      <p class="muted">Das beeinflusst den Geschmack am meisten.</p>
+      <p class="muted">Wie scharf möchtest du es denn, Maus? Normalerweise machst du mein Essen ja so scharf, dass ich davon Verbrennungen 3. Grades auf der Zunge bekomme, weil du mich hasst.</p>
       <div class="choices">
         <button v-for="(h, key) in HEATS" :key="key" class="choice" :class="{ sel: heatChosen && heat === key }" @click="heat = key; heatChosen = true">
           <b>{{ h.label }}</b><span>{{ recipe.spoons[key] }} EL Gochugaru. {{ h.text }}</span>
@@ -297,6 +339,12 @@ async function sendMsg() {
           <button class="ghost" @click="copyMsg">{{ copied ? '✔ Kopiert' : '📋 Text kopieren' }}</button>
         </div>
         <p class="muted small">Die Nachricht enthält auch die Einkaufsliste, damit ich weiß, was ich besorgen muss. Das Teilen-Menü öffnet sich auf dem Handy, sonst WhatsApp.</p>
+      </div>
+
+      <div class="card">
+        <h3>🎟️ Gutschein speichern</h3>
+        <button @click="saveVoucher">⬇️ Gutschein herunterladen</button>
+        <p class="muted small">Lade die Datei auf der ersten Seite wieder hoch, dann bist du direkt beim Kursablauf.</p>
       </div>
 
       <div class="card">

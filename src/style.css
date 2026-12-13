@@ -139,6 +139,19 @@ button.chip:hover { background:#9aecd3; }
 .dots i { width:14px; height:14px; border:var(--out); border-radius:50%; background:var(--paper); }
 .dots i.on { background:var(--pink); transform:scale(1.25); }
 .intro button { max-width:100%; white-space:normal; }
+.load { text-align:center; margin-top:28px; font-weight:800; }
+.load label { cursor:pointer; text-decoration:underline; }
+.load input { position:absolute; width:1px; height:1px; opacity:0; }
+.load label:focus-within { outline:3px solid var(--pink); outline-offset:3px; }
+@media (max-width:480px) {
+  .intro .hero { padding-top:0; }
+  .intro .mascot { width:104px; height:104px; }
+  .intro .msg { font-size:1rem; padding:16px 14px; margin:12px 0; }
+  .intro .dots { margin:4px 0 14px; }
+}
+.dodge { width:fit-content; max-width:100%; margin:0 auto; transition:transform .35s cubic-bezier(.3,1.6,.5,1); }
+.dodge.d1 { transform:translate(max(-26vw, -150px), 10px); }
+.dodge.d2 { transform:translate(min(26vw, 150px), -6px); }
 
 /* Einkaufsliste */
 ul.shop { list-style:none; padding:0; margin:0; }
