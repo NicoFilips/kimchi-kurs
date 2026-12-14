@@ -127,7 +127,7 @@ async function loadVoucher(e) {
   extras.value = Array.isArray(d.extras) ? d.extras.filter((k) => Object.hasOwn(wishChips, k)) : []
   wishes.value = typeof d.wishes === 'string' ? d.wishes : ''
   introStep.value = intro.length
-  go(5)
+  go(6)
 }
 
 // Auswahl an mich schicken
@@ -198,7 +198,7 @@ async function sendMsg() {
       <div class="hero">
         <div class="mascot-wrap"><Mascot figure="mandu" mood="happy" :size="170" /><span class="sfx s1">頑張って!</span><span class="sfx s2">화이팅!</span></div>
         <div class="kana">キムチ · 김치 · アカデミー</div>
-        <h1>Dein Kimchi-Kurs zu Hause</h1>
+        <h1>Mausige Weihnachtsgrüsse</h1>
         <div class="bubble">Ein Geschenk für zwei: gemeinsam Kimchi machen, in der eigenen Küche, ganz ohne Kurs-Termin!</div>
       </div>
       <div class="ticket">
@@ -291,9 +291,24 @@ async function sendMsg() {
 
       <div class="nav"><button class="ghost" @click="go(3)">← Zurück</button><button @click="go(5)">Weiter zur Planung →</button></div>
     </section>
-    <!-- 5: Material -->
+    <!-- 5: Kalender -->
     <section v-else-if="step === 5" class="step">
-      <h2><span class="ep">EP 4</span><span class="sfx-tag">ルンルン</span>Das liegt bereit</h2>
+      <h2><span class="ep">EP 4</span>Wann legen wir los?</h2>
+      <p>Wähle den Tag, an dem wir ansetzen. Daraus entstehen drei Kalendereinträge, die du beliebig anpassen kannst.</p>
+      <div class="card">
+        <label v-for="p in plan" :key="p.key" class="field">
+          <span>{{ p.label }}</span>
+          <input type="date" v-model="p.date"> <input type="time" v-model="p.time">
+        </label>
+        <button :disabled="!canDownload" @click="download">📅 Kalender-Datei herunterladen (.ics)</button>
+        <p class="muted small">Beim Öffnen auf dem Handy fragt der Kalender, ob er die Termine hinzufügen soll. Jeder Termin erinnert 30 Minuten vorher.</p>
+      </div>
+
+      <div class="nav"><button class="ghost" @click="go(4)">← Zurück</button><button @click="go(6)">Weiter zur Anleitung →</button></div>
+    </section>
+    <!-- 6: Material -->
+    <section v-else-if="step === 6" class="step">
+      <h2><span class="ep">EP 5</span><span class="sfx-tag">ルンルン</span>Das liegt bereit</h2>
       <p class="muted">{{ recipe.batch }} Hake ab, was wir schon auf dem Tisch haben.</p>
       <div class="card">
         <h3>Zutaten · {{ recipe.name }}</h3>
@@ -311,23 +326,23 @@ async function sendMsg() {
           </li>
         </ul>
       </div>
-      <div class="nav"><button class="ghost" @click="go(4)">← Zurück</button><button @click="go(6)">Weiter →</button></div>
+      <div class="nav"><button class="ghost" @click="go(5)">← Zurück</button><button @click="go(7)">Weiter →</button></div>
     </section>
 
-    <!-- 6: Zeitplan -->
-    <section v-else-if="step === 6" class="step">
-      <h2><span class="ep">EP 5</span><span class="sfx-tag">コトコト</span>So läuft der Kurs ab</h2>
+    <!-- 7: Zeitplan -->
+    <section v-else-if="step === 7" class="step">
+      <h2><span class="ep">EP 6</span><span class="sfx-tag">コトコト</span>So läuft der Kurs ab</h2>
       <p>Kimchi braucht nicht nur einen Nachmittag. Danach arbeitet es noch von allein ein paar Tage in unserer Küche.</p>
       <div class="timeline">
         <div v-for="t in recipe.timeline" :key="t[0]"><span class="tag">{{ t[0] }}</span><b>{{ t[1] }}</b> {{ t[2] }}</div>
       </div>
       <div class="warn"><b>Wichtig:</b> Planen wir Tag 1 so, dass wir in den folgenden Tagen zu Hause sind oder zumindest kurz nachsehen können.</div>
-      <div class="nav"><button class="ghost" @click="go(5)">← Zurück</button><button @click="go(7)">Los geht's →</button></div>
+      <div class="nav"><button class="ghost" @click="go(6)">← Zurück</button><button @click="go(8)">Los geht's →</button></div>
     </section>
 
-    <!-- 7: Tag 1 -->
-    <section v-else-if="step === 7" class="step">
-      <h2><span class="ep">EP 6</span><span class="sfx-tag">ぐつぐつ</span>Tag 1 – Ansetzen · {{ recipe.name }}</h2>
+    <!-- 8: Tag 1 -->
+    <section v-else-if="step === 8" class="step">
+      <h2><span class="ep">EP 7</span><span class="sfx-tag">ぐつぐつ</span>Tag 1 – Ansetzen · {{ recipe.name }}</h2>
       <ol class="steps">
         <li v-for="(s, i) in custom.steps" :key="recipeId + i">
           <span v-html="s.html"></span>
@@ -335,43 +350,27 @@ async function sendMsg() {
         </li>
       </ol>
       <div class="tip">Fotos machen lohnt sich: am ersten und am letzten Tag sieht es ganz unterschiedlich aus.</div>
-      <div class="nav"><button class="ghost" @click="go(6)">← Zurück</button><button @click="go(8)">Weiter →</button></div>
+      <div class="nav"><button class="ghost" @click="go(7)">← Zurück</button><button @click="go(9)">Weiter →</button></div>
     </section>
 
-    <!-- 8: Gärung prüfen -->
-    <section v-else-if="step === 8" class="step">
-      <h2><span class="ep">EP 7</span><span class="sfx-tag">ぷくぷく</span>{{ recipe.ferm.title }}</h2>
+    <!-- 9: Gärung prüfen -->
+    <section v-else-if="step === 9" class="step">
+      <h2><span class="ep">EP 8</span><span class="sfx-tag">ぷくぷく</span>{{ recipe.ferm.title }}</h2>
       <div class="card">
         <h3>Täglich (2 Minuten)</h3>
         <ul><li v-for="(d, i) in recipe.ferm.daily" :key="i" v-html="d"></li></ul>
       </div>
       <div class="warn" v-html="recipe.ferm.warn"></div>
-      <div class="nav"><button class="ghost" @click="go(7)">← Zurück</button><button @click="go(9)">Weiter →</button></div>
+      <div class="nav"><button class="ghost" @click="go(8)">← Zurück</button><button @click="go(10)">Weiter →</button></div>
     </section>
 
-    <!-- 9: Kühlschrank -->
-    <section v-else-if="step === 9" class="step">
-      <h2><span class="ep">EP 8</span><span class="sfx-tag">ひんやり</span>Ab in den Kühlschrank</h2>
+    <!-- 10: Kühlschrank -->
+    <section v-else class="step">
+      <h2><span class="ep">EP 9</span><span class="sfx-tag">ひんやり</span>Ab in den Kühlschrank</h2>
       <div class="card">
         <h3>Wann ist es so weit?</h3>
         <p v-html="custom.fridge"></p>
       </div>
-      <div class="nav"><button class="ghost" @click="go(8)">← Zurück</button><button @click="go(10)">Weiter →</button></div>
-    </section>
-
-    <!-- 10: Kalender -->
-    <section v-else class="step">
-      <h2><span class="ep">FINALE</span>Wann legen wir los?</h2>
-      <p>Wähle den Tag, an dem wir ansetzen. Daraus entstehen drei Kalendereinträge, die du beliebig anpassen kannst.</p>
-      <div class="card">
-        <label v-for="p in plan" :key="p.key" class="field">
-          <span>{{ p.label }}</span>
-          <input type="date" v-model="p.date"> <input type="time" v-model="p.time">
-        </label>
-        <button :disabled="!canDownload" @click="download">📅 Kalender-Datei herunterladen (.ics)</button>
-        <p class="muted small">Beim Öffnen auf dem Handy fragt der Kalender, ob er die Termine hinzufügen soll. Jeder Termin erinnert 30 Minuten vorher.</p>
-      </div>
-
       <div class="card" style="text-align:center">
         <div class="crew">
           <Mascot v-for="f in ['chili', 'glas', 'mandu', 'onggi']" :key="f" :figure="f" mood="star" :size="90" />
@@ -381,6 +380,7 @@ async function sendMsg() {
       </div>
       <div class="nav"><button class="ghost" @click="go(9)">← Zurück</button><button class="ghost" @click="go(4)">Zum Rezept</button></div>
     </section>
+
     <footer class="xmas">
       <span lang="ja">メリークリスマス</span> 🎄 <span lang="ko">메리 크리스마스</span>
     </footer>
